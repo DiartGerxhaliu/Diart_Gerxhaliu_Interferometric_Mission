@@ -1,0 +1,33 @@
+Started: 2026-11-24T18:41:51+01:00
+Segment: 1; case: hard; algorithm: de
+Starting best candidate/checkpoint: -1.54491374182
+
+Continuing RNG stream from: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\cases\hard_optimizer_rng.npz
+Loaded and re-evaluated 12 diverse archive members: results\cases\hard_diverse_archive.npz
+Seeding from saved best: results\cases\hard_min_best.npz
+Search: de | GPU-batched population
+Case: hard | ESA problem: large-observatory-in-halo
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 4096 | Batch: 2048 | Velocity bound: 10.0 | Seed: 239817
+Starting fitness: -1.5449137418203451
+progress 55297/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.349
+progress 106497/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.668
+progress 157697/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.399
+progress 210945/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 262145/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.654
+progress 313345/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.369
+progress 364545/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.000
+progress 417793/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 468993/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.571
+progress 520193/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.196
+progress 571393/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.000
+progress 624641/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 675841/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.770
+progress 727041/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.613
+progress 778241/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.000
+progress 831489/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 882689/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.831
+progress 933889/5000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.740
+
+Interrupted by user before this segment completed.
