@@ -29,7 +29,7 @@ def _occupancy_score(occupancy):
 
 
 def satellite_coverage_guidance(candidate, position_maps, grid_size, n_sat):
-    """Measure each satellite's score contribution at the weakest observation."""
+    """Measure each satellite's contribution across all tied weakest observations."""
     candidate = np.asarray(candidate, dtype=np.float64)
     if candidate.shape != (6 * n_sat,) or not np.isfinite(candidate).all():
         raise ValueError(f"Candidate must contain {6 * n_sat} finite values.")
@@ -60,19 +60,25 @@ def satellite_coverage_guidance(candidate, position_maps, grid_size, n_sat):
         observation_scores.append(_occupancy_score(occupancy))
 
     weakest_observation = int(np.argmin(observation_scores))
-    occupancy_counts = observation_occupancies[weakest_observation]
-    indices, valid = observation_indices[weakest_observation]
-    occupancy = occupancy_counts > 0
-    full_score = observation_scores[weakest_observation]
+    weakest_score = observation_scores[weakest_observation]
+    tied_observations = np.flatnonzero(
+        np.abs(np.asarray(observation_scores) - weakest_score) <= 1e-12
+    )
     contributions = np.zeros(n_sat, dtype=np.float64)
 
-    for satellite in np.flatnonzero(valid):
-        cell = tuple(indices[satellite])
-        occupancy_counts[cell] -= 1
-        contributions[satellite] = max(
-            0.0, full_score - _occupancy_score(occupancy_counts > 0)
-        )
-        occupancy_counts[cell] += 1
+    for observation in tied_observations:
+        occupancy_counts = observation_occupancies[observation].copy()
+        indices, valid = observation_indices[observation]
+        full_score = observation_scores[observation]
+        observation_contributions = np.zeros(n_sat, dtype=np.float64)
+        for satellite in np.flatnonzero(valid):
+            cell = tuple(indices[satellite])
+            occupancy_counts[cell] -= 1
+            observation_contributions[satellite] = max(
+                0.0, full_score - _occupancy_score(occupancy_counts > 0)
+            )
+            occupancy_counts[cell] += 1
+        contributions += observation_contributions
 
     positive = contributions[contributions > 0]
     if not len(positive):

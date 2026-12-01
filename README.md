@@ -49,15 +49,16 @@ Each candidate is a flat float64 vector containing six blocks:
 
 | Algorithm | Use |
 |---|---|
-| `de` | Whole-satellite differential evolution; strongest general-purpose population search currently in the repository. |
-| `genetic` | Rank selection with satellite crossover and broader mutations; it retained several explorers during restarts. |
-| `block-anneal` | Block/Metropolis proposals that change mostly one or two satellites. |
-| `lm-cma-es` | Limited-memory covariance adaptation in normalized coordinates with repeated restart scales. |
+| `de` | Whole-satellite differential evolution with elite p-best guidance; archived basins seed both initialization and stagnation refreshes. |
+| `genetic` | Rank selection with satellite crossover, archive-seeded basin neighborhoods at initialization and refreshes, and broader mutations. |
+| `hybrid` | One GPU-batched search combining full-covariance CMA-ES proposals with heavy-tailed annealing visits and temperature-based population acceptance. |
 | `heuristic` | Coverage-guided mutations using the weakest observation and satellite-specific grid guidance. |
 | `coordinate-search` | Directly explores grid-boundary transitions and selected-satellite changes. |
-| `auto` | Runs fixed segments and cycles through coordinate search, DE, genetic, block annealing, LM-CMA-ES, and heuristic search. |
+| `auto` | Runs fixed segments and cycles through coordinate search, DE, genetic, the CMA/annealing hybrid, and heuristic search. |
 
 The official score is discrete. All population methods additionally rank by the sum of observation scores when the weakest-observation fitness ties, but this secondary score never replaces CPU fitness in saved candidates.
+
+`hybrid` is one search, not alternating standalone algorithms: CMA-ES generates covariance-guided candidates, annealing applies heavy-tailed block visits to a subset, and temperature-based acceptance updates the shared population. The resulting candidates also train CMA-ES's covariance.
 
 ## Quick start
 
@@ -82,9 +83,8 @@ Select an algorithm explicitly:
 & $python -u main.py --hard --algorithm genetic
 & $python -u main.py --hard --algorithm de
 & $python -u main.py --hard --algorithm coordinate-search
-& $python -u main.py --hard --algorithm lm-cma-es
+& $python -u main.py --hard --algorithm hybrid
 & $python -u main.py --hard --algorithm heuristic
-& $python -u main.py --hard --algorithm block-anneal
 ```
 
 `main.py` writes each completed segment to `results/logs/`, then updates a submission only after CPU verification. Press Ctrl+C to stop a continuous run.
@@ -168,7 +168,7 @@ The saved values show repeated hard/medium searches, but many log segments finis
 
 - Keep hard DE or genetic runs long enough to test an entire population basin.
 - Change seeds for basin diversity; repeating the incumbent/RNG checkpoint may repeat the same plateau.
-- Use genetic or DE for broad search, coordinate search for grid-boundary refinement, and block annealing for small local moves.
+- Use genetic or DE for broad search, coordinate search for grid-boundary refinement, and the hybrid for covariance-guided exploration with annealed basin escapes.
 - Compare results at equal evaluation budgets and seeds, not just total wall-clock time.
 - One GPU search should be the default on the RTX 5070 Laptop GPU because search processes contend for the same device memory and may reduce throughput.
 
@@ -212,7 +212,7 @@ Focused unit tests:
 ```powershell
 & $python -m unittest `
   benchmarks.test_population_algorithms `
-  benchmarks.test_lm_cma_es `
+  benchmarks.test_cma_es `
   benchmarks.test_coverage_heuristic `
   benchmarks.test_main_algorithm_selection `
   benchmarks.test_coordinate_search_restart `
@@ -237,7 +237,7 @@ benchmarks/
   run_coordinate_search.py      Grid-boundary coordinate search
   run_random_search.py          Independent random search
   coverage_heuristic.py         Coverage-guided heuristic
-  lm_cma_es.py                  Limited-memory CMA-ES
+  cma_es.py                     Full-covariance CMA-ES
   build_submission.py           CPU verification and ESA JSON generation
   test_*.py                     Unit, algorithm, and launcher tests
 src/evaluation/

@@ -1,0 +1,45 @@
+Started: 2026-11-30T15:36:16+01:00
+Segment: 1; case: hard; algorithm: genetic
+Starting best candidate/checkpoint: -1.54491374182
+
+Continuing RNG stream from: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\cases\hard_optimizer_rng.npz
+Seeding from saved best: results\cases\hard_min_best.npz
+Search: genetic | GPU-batched population
+Case: hard | ESA problem: large-observatory-in-halo
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 256 | Batch: 2048 | Velocity bound: 10.0 | Seed: 43
+Starting fitness: -1.5449137418203451
+progress 51457/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.103
+progress 102657/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.601
+progress 153857/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.322
+progress 205185/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 256385/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.166
+progress 307585/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.692
+progress 358785/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.454
+progress 410113/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 461313/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.166
+progress 512513/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.692
+progress 563713/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.454
+progress 615041/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 666241/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.166
+progress 717441/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.692
+progress 768641/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.454
+progress 819969/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 871169/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.166
+progress 922369/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.692
+progress 973569/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.454
+progress 1024897/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 1076097/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.166
+progress 1127297/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.692
+progress 1178497/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.454
+progress 1229825/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 1281025/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.232
+progress 1332225/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.788
+progress 1383425/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.500
+progress 1434753/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 1485953/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.232
+progress 1537153/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.788
+progress 1588353/200000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 2.500
+
+Interrupted by user before this segment completed.

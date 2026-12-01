@@ -49,6 +49,23 @@ class CoverageHeuristicTests(unittest.TestCase):
         self.assertTrue(np.all(weights >= 0.0))
         self.assertAlmostEqual(float(weights.sum()), 1.0)
 
+    def test_tied_weak_observations_are_combined_in_guidance(self):
+        n_sat = 4
+        grid_size = 7
+        position_maps = np.zeros((2, 3, 6), dtype=np.float64)
+        position_maps[:, :, :3] = np.eye(3)
+        candidate = np.zeros(6 * n_sat, dtype=np.float64)
+
+        weakest, scores, contributions, weights = satellite_coverage_guidance(
+            candidate, position_maps, grid_size, n_sat
+        )
+
+        np.testing.assert_allclose(scores, [scores[0], scores[0]])
+        self.assertEqual(weakest, 0)
+        self.assertEqual(contributions.shape, (n_sat,))
+        self.assertTrue(np.all(contributions >= 0.0))
+        self.assertAlmostEqual(float(weights.sum()), 1.0)
+
     def test_guided_offspring_are_bounded_and_bias_selected_satellites(self):
         n_sat = 4
         weights = np.asarray([0.7, 0.1, 0.1, 0.1])

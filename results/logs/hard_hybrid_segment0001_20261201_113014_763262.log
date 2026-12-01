@@ -1,0 +1,214 @@
+Started: 2026-12-01T11:30:14+01:00
+Segment: 1; case: hard; algorithm: hybrid
+Starting best candidate/checkpoint: -1.54491374182
+
+Continuing RNG stream from: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\cases\hard_optimizer_rng.npz
+Seeding from saved best: results\cases\hard_min_best.npz
+Search: hybrid | GPU-batched population
+Case: hard | ESA problem: large-observatory-in-halo
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 20 | Batch: 2048 | Velocity bound: 10.0 | Seed: 239817
+Starting fitness: -1.5449137418203451
+progress 521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1788; temperature 0.0005317
+progress 1021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1272; temperature 0.0001779
+progress 1521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07574; temperature 9.315e-05
+Hybrid CMA restart 1; sigma 0.2
+progress 2021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 2521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1915; temperature 0.0005317
+progress 3021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1253; temperature 0.0001779
+progress 3521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07283; temperature 9.315e-05
+Hybrid CMA restart 2; sigma 0.5
+progress 4021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 4521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3109; temperature 0.0005317
+progress 5021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1675; temperature 0.0001779
+progress 5521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.08799; temperature 9.315e-05
+Hybrid CMA restart 3; sigma 1
+progress 6021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 6521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5374; temperature 0.0005317
+progress 7021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2709; temperature 0.0001779
+progress 7521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1381; temperature 9.315e-05
+Hybrid CMA restart 4; sigma 0.2
+progress 8021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 8521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1912; temperature 0.0005317
+progress 9021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.125; temperature 0.0001779
+progress 9521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07164; temperature 9.315e-05
+Hybrid CMA restart 5; sigma 0.5
+progress 10021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 10521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3114; temperature 0.0005317
+progress 11021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1682; temperature 0.0001779
+progress 11521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.08902; temperature 9.315e-05
+Hybrid CMA restart 6; sigma 1
+progress 12021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 12521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5385; temperature 0.0005317
+progress 13021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.271; temperature 0.0001779
+progress 13521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1378; temperature 9.315e-05
+Hybrid CMA restart 7; sigma 0.2
+progress 14021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 14521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1917; temperature 0.0005317
+progress 15021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1269; temperature 0.0001779
+progress 15521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07395; temperature 9.315e-05
+Hybrid CMA restart 8; sigma 0.5
+progress 16021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 16521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3109; temperature 0.0005317
+progress 17021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1679; temperature 0.0001779
+progress 17521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.08929; temperature 9.315e-05
+Hybrid CMA restart 9; sigma 1
+progress 18021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 18521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5374; temperature 0.0005317
+progress 19021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2712; temperature 0.0001779
+progress 19521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1386; temperature 9.315e-05
+Hybrid CMA restart 10; sigma 0.2
+progress 20021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 20521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1911; temperature 0.0005317
+progress 21021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1241; temperature 0.0001779
+progress 21521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07203; temperature 9.315e-05
+Hybrid CMA restart 11; sigma 0.5
+progress 22021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 22521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3115; temperature 0.0005317
+progress 23021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1691; temperature 0.0001779
+progress 23521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.09063; temperature 9.315e-05
+Hybrid CMA restart 12; sigma 1
+progress 24021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 24521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5371; temperature 0.0005317
+progress 25021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2695; temperature 0.0001779
+progress 25521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1366; temperature 9.315e-05
+Hybrid CMA restart 13; sigma 0.2
+progress 26021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 26521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1915; temperature 0.0005317
+progress 27021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1265; temperature 0.0001779
+progress 27521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07354; temperature 9.315e-05
+Hybrid CMA restart 14; sigma 0.5
+progress 28021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 28521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3108; temperature 0.0005317
+progress 29021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1677; temperature 0.0001779
+progress 29521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.08969; temperature 9.315e-05
+Hybrid CMA restart 15; sigma 1
+progress 30021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 30521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5379; temperature 0.0005317
+progress 31021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2704; temperature 0.0001779
+progress 31521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1379; temperature 9.315e-05
+Hybrid CMA restart 16; sigma 0.2
+progress 32021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 32521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1914; temperature 0.0005317
+progress 33021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1261; temperature 0.0001779
+progress 33521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07271; temperature 9.315e-05
+Hybrid CMA restart 17; sigma 0.5
+progress 34021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 34521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3118; temperature 0.0005317
+progress 35021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1696; temperature 0.0001779
+progress 35521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.09102; temperature 9.315e-05
+Hybrid CMA restart 18; sigma 1
+progress 36021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 36521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5373; temperature 0.0005317
+progress 37021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2699; temperature 0.0001779
+progress 37521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1366; temperature 9.315e-05
+Hybrid CMA restart 19; sigma 0.2
+progress 38021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 38521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1918; temperature 0.0005317
+progress 39021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1247; temperature 0.0001779
+progress 39521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07171; temperature 9.315e-05
+Hybrid CMA restart 20; sigma 0.5
+progress 40021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 40521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3107; temperature 0.0005317
+progress 41021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1686; temperature 0.0001779
+progress 41521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.09133; temperature 9.315e-05
+Hybrid CMA restart 21; sigma 1
+progress 42021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 42521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5378; temperature 0.0005317
+progress 43021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2704; temperature 0.0001779
+progress 43521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1379; temperature 9.315e-05
+Hybrid CMA restart 22; sigma 0.2
+progress 44021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 44521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1918; temperature 0.0005317
+progress 45021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1253; temperature 0.0001779
+progress 45521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07248; temperature 9.315e-05
+Hybrid CMA restart 23; sigma 0.5
+progress 46021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 46521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3111; temperature 0.0005317
+progress 47021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1676; temperature 0.0001779
+progress 47521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.08949; temperature 9.315e-05
+Hybrid CMA restart 24; sigma 1
+progress 48021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 48521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.538; temperature 0.0005317
+progress 49021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2702; temperature 0.0001779
+progress 49521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1383; temperature 9.315e-05
+Hybrid CMA restart 25; sigma 0.2
+progress 50021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 50521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1921; temperature 0.0005317
+progress 51021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1256; temperature 0.0001779
+progress 51521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07171; temperature 9.315e-05
+Hybrid CMA restart 26; sigma 0.5
+progress 52021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 52521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3122; temperature 0.0005317
+progress 53021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1687; temperature 0.0001779
+progress 53521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.09001; temperature 9.315e-05
+Hybrid CMA restart 27; sigma 1
+progress 54021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 54521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5373; temperature 0.0005317
+progress 55021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2702; temperature 0.0001779
+progress 55521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1381; temperature 9.315e-05
+Hybrid CMA restart 28; sigma 0.2
+progress 56021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 56521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1909; temperature 0.0005317
+progress 57021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1247; temperature 0.0001779
+progress 57521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07337; temperature 9.315e-05
+Hybrid CMA restart 29; sigma 0.5
+progress 58021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 58521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.311; temperature 0.0005317
+progress 59021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1673; temperature 0.0001779
+progress 59521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.08927; temperature 9.315e-05
+Hybrid CMA restart 30; sigma 1
+progress 60021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 60521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5389; temperature 0.0005317
+progress 61021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2728; temperature 0.0001779
+progress 61521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.138; temperature 9.315e-05
+Hybrid CMA restart 31; sigma 0.2
+progress 62021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 62521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1918; temperature 0.0005317
+progress 63021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1267; temperature 0.0001779
+progress 63521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.0728; temperature 9.315e-05
+Hybrid CMA restart 32; sigma 0.5
+progress 64021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 64521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3113; temperature 0.0005317
+progress 65021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1684; temperature 0.0001779
+progress 65521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.09149; temperature 9.315e-05
+Hybrid CMA restart 33; sigma 1
+progress 66021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 66521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5376; temperature 0.0005317
+progress 67021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2705; temperature 0.0001779
+progress 67521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1373; temperature 9.315e-05
+Hybrid CMA restart 34; sigma 0.2
+progress 68021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 68521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.191; temperature 0.0005317
+progress 69021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1258; temperature 0.0001779
+progress 69521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07326; temperature 9.315e-05
+Hybrid CMA restart 35; sigma 0.5
+progress 70021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 70521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.3116; temperature 0.0005317
+progress 71021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1694; temperature 0.0001779
+progress 71521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.09076; temperature 9.315e-05
+Hybrid CMA restart 36; sigma 1
+progress 72021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 72521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5377; temperature 0.0005317
+progress 73021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2711; temperature 0.0001779
+progress 73521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1385; temperature 9.315e-05
+Hybrid CMA restart 37; sigma 0.2
+progress 74021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+progress 74521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1916; temperature 0.0005317
+progress 75021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1264; temperature 0.0001779
+progress 75521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.07286; temperature 9.315e-05
+Hybrid CMA restart 38; sigma 0.5
+progress 76021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5; temperature 5.875e-05
+progress 76521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.311; temperature 0.0005317
+progress 77021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1682; temperature 0.0001779
+progress 77521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.09; temperature 9.315e-05
+Hybrid CMA restart 39; sigma 1
+progress 78021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 1; temperature 5.875e-05
+progress 78521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.5386; temperature 0.0005317
+progress 79021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2725; temperature 0.0001779
+progress 79521/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.1386; temperature 9.315e-05
+Hybrid CMA restart 40; sigma 0.2
+progress 80021/2000000; best fitness -1.54491374182; population best -1.54491374182; sigma 0.2; temperature 5.875e-05
+
+Interrupted by user before this segment completed.

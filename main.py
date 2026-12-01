@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from benchmarks.build_submission import VERIFY_SUBMISSION, submission_record
-from benchmarks.lm_cma_es import default_population_size
+from benchmarks.cma_es import default_population_size
 from src.evaluation.cases import get_case
 
 
@@ -24,8 +24,7 @@ ALGORITHMS = (
     "coordinate-search",
     "de",
     "genetic",
-    "block-anneal",
-    "lm-cma-es",
+    "hybrid",
     "heuristic",
 )
 DEFAULT_ALGORITHMS = {
@@ -38,24 +37,21 @@ SEARCH_CYCLES = {
         "coordinate-search",
         "de",
         "genetic",
-        "block-anneal",
-        "lm-cma-es",
+        "hybrid",
         "heuristic",
     ),
     "medium": (
         "de",
         "coordinate-search",
         "genetic",
-        "block-anneal",
-        "lm-cma-es",
+        "hybrid",
         "heuristic",
     ),
     "hard": (
         "de",
         "coordinate-search",
         "genetic",
-        "block-anneal",
-        "lm-cma-es",
+        "hybrid",
         "heuristic",
     ),
 }
@@ -100,7 +96,7 @@ def parse_args():
         type=int,
         default=None,
         help=(
-            "population size (hard DE defaults to 4096; LM-CMA-ES uses a "
+            "population size (hard DE defaults to 4096; the hybrid uses a "
             "dimension-scaled default; otherwise 256)"
         ),
     )
@@ -117,7 +113,7 @@ def parse_args():
         "--anneal-temperature",
         type=float,
         default=0.005,
-        help="base temperature for coordinate and block annealing",
+        help="coordinate-search annealing temperature",
     )
     parser.add_argument(
         "--resume-rng",
@@ -192,7 +188,7 @@ def build_search_command(args, algorithm=None):
     if population_size is None:
         if args.case == "hard" and selected_algorithm == "de":
             population_size = 4096
-        elif selected_algorithm == "lm-cma-es":
+        elif selected_algorithm == "hybrid":
             dimension = 6 * get_case(args.case)["n_sat"]
             population_size = default_population_size(dimension)
         else:
@@ -238,6 +234,10 @@ def build_search_command(args, algorithm=None):
         seed = args.seed
         if seed is None:
             seed = checkpoint_seed(resume_rng, 43)
+        elif resume_rng == default_rng and resume_rng.is_file():
+            saved_seed = checkpoint_seed(resume_rng, seed)
+            if saved_seed != seed:
+                resume_rng = None
         command = [
             sys.executable,
             "-u",
@@ -261,11 +261,9 @@ def build_search_command(args, algorithm=None):
             str(args.restart_after),
             "--temperature",
             str(args.temperature),
-            "--anneal-temperature",
-            str(args.anneal_temperature),
             "--skip-cpu-verification",
         ]
-        if resume_rng.is_file():
+        if resume_rng is not None and resume_rng.is_file():
             command.extend(["--resume-rng", str(resume_rng)])
         if args.target_score is not None:
             command.append(f"--target-score={args.target_score}")

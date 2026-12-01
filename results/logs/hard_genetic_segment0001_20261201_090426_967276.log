@@ -1,0 +1,14 @@
+Started: 2026-12-01T09:04:26+01:00
+Segment: 1; case: hard; algorithm: genetic
+Starting best candidate/checkpoint: -1.54491374182
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\benchmarks\run_optimization.py", line 1390, in <module>
+    main()
+  File "C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\benchmarks\run_optimization.py", line 919, in main
+    raise ValueError("RNG checkpoint seed does not match --seed.")
+ValueError: RNG checkpoint seed does not match --seed.
+
+Search exited with code 1.

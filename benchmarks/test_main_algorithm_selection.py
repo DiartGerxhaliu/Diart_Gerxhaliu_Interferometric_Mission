@@ -1,7 +1,11 @@
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from benchmarks.lm_cma_es import default_population_size
+import numpy as np
+from benchmarks.cma_es import default_population_size
 from main import build_search_command, next_search_algorithm
 from src.evaluation.cases import get_case
 
@@ -37,8 +41,7 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             "coordinate-search",
             "de",
             "genetic",
-            "block-anneal",
-            "lm-cma-es",
+            "hybrid",
             "heuristic",
         ):
             command = build_search_command(self.auto_args(), algorithm)
@@ -49,10 +52,10 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
                 command[command.index(budget_argument) + 1], "5000000"
             )
 
-    def test_auto_cycle_visits_all_six_algorithms(self):
+    def test_auto_cycle_visits_all_five_algorithms(self):
         algorithm = "de"
         visited = []
-        for _ in range(6):
+        for _ in range(5):
             algorithm = next_search_algorithm("hard", algorithm)
             visited.append(algorithm)
 
@@ -61,30 +64,27 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             [
                 "coordinate-search",
                 "genetic",
-                "block-anneal",
-                "lm-cma-es",
+                "hybrid",
                 "heuristic",
                 "de",
             ],
         )
 
-    def test_lm_cma_es_uses_dimension_scaled_population(self):
+    def test_hybrid_uses_dimension_scaled_population(self):
         args = self.auto_args()
-        command = build_search_command(args, "lm-cma-es")
+        command = build_search_command(args, "hybrid")
         expected = default_population_size(6 * get_case(args.case)["n_sat"])
 
         self.assertEqual(
             command[command.index("--population-size") + 1], str(expected)
         )
 
-    def test_population_search_passes_separate_annealing_temperature(self):
+    def test_hybrid_command_runs_a_single_population_search(self):
         args = self.auto_args()
-        command = build_search_command(args, "block-anneal")
+        command = build_search_command(args, "hybrid")
 
-        self.assertEqual(
-            command[command.index("--anneal-temperature") + 1],
-            str(args.anneal_temperature),
-        )
+        self.assertEqual(command[command.index("--algorithm") + 1], "hybrid")
+        self.assertNotIn("--anneal-temperature", command)
 
     def test_explicit_iteration_limit_overrides_population_and_coordinate_budgets(self):
         args = self.auto_args()
@@ -113,6 +113,37 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "iterations must be positive"):
             build_search_command(args, "heuristic")
+
+    def test_explicit_different_seed_starts_a_fresh_rng_stream(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.algorithm = "genetic"
+        args.seed = 239817
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint_dir = Path(directory)
+            np.savez(checkpoint_dir / "hard_optimizer_rng.npz", seed=43)
+            with patch("main.CASE_RESULTS_DIR", checkpoint_dir):
+                command = build_search_command(args)
+
+        self.assertNotIn("--resume-rng", command)
+        self.assertEqual(command[command.index("--seed") + 1], "239817")
+
+    def test_matching_seed_continues_the_default_rng_stream(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.algorithm = "genetic"
+        args.seed = 43
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint_dir = Path(directory)
+            checkpoint = checkpoint_dir / "hard_optimizer_rng.npz"
+            np.savez(checkpoint, seed=43)
+            with patch("main.CASE_RESULTS_DIR", checkpoint_dir):
+                command = build_search_command(args)
+
+        self.assertIn("--resume-rng", command)
+        self.assertEqual(
+            command[command.index("--resume-rng") + 1], str(checkpoint)
+        )
 
 
 if __name__ == "__main__":

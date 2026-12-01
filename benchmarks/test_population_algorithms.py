@@ -1,14 +1,21 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
 from benchmarks.run_optimization import (
+    DUAL_ANNEAL_INITIAL_TEMPERATURE,
     adapt_de_step_multiplier,
     adapt_genetic_step_multiplier,
-    block_annealing_temperature,
-    make_block_proposals,
+    dual_annealing_acceptance_mask,
+    dual_annealing_temperature,
+    make_dual_annealing_proposals,
     make_de_offspring,
+    make_hybrid_proposals,
     make_offspring,
+    load_diverse_archive,
+    make_restart_candidates,
     mutate_candidates,
     parent_improvement_rate,
     random_candidates,
@@ -56,6 +63,57 @@ class PopulationAlgorithmTests(unittest.TestCase):
         )
         self.assertGreater(velocity_coverage, 0.29)
 
+    def test_diverse_archive_loader_checks_case_and_bounds_candidates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "archive.npz"
+            candidates = np.zeros((2, 6 * self.n_sat), dtype=np.float64)
+            candidates[1] = 2.0
+            np.savez(path, case_id="hard", x=candidates)
+
+            loaded = load_diverse_archive(
+                path,
+                "hard",
+                self.n_sat,
+                self.lower,
+                self.upper,
+            )
+
+        self.assertEqual(loaded.shape, (2, 6 * self.n_sat))
+        self.assertTrue(np.all(loaded <= self.upper))
+        self.assertTrue(np.all(loaded >= self.lower))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "wrong_case.npz"
+            np.savez(path, case_id="medium", x=np.zeros((1, 6 * self.n_sat)))
+            with self.assertRaisesRegex(ValueError, "does not match case"):
+                load_diverse_archive(
+                    path, "hard", self.n_sat, self.lower, self.upper
+                )
+
+    def test_population_restart_preserves_and_explores_archived_basins(self):
+        rng = np.random.default_rng(1031)
+        archive = np.repeat(
+            np.arange(4, dtype=np.float64)[:, None] * 0.01,
+            6 * self.n_sat,
+            axis=1,
+        )
+
+        refreshed, guided_count = make_restart_candidates(
+            64,
+            np.zeros(6 * self.n_sat),
+            archive,
+            np.full(6 * self.n_sat, -2.0),
+            np.full(6 * self.n_sat, 2.0),
+            self.n_sat,
+            1.0,
+            self.mutation_map,
+            rng,
+        )
+
+        np.testing.assert_array_equal(refreshed[:3], archive[:3])
+        self.assertGreater(guided_count, len(archive))
+        self.assertTrue(np.all(refreshed >= -2.0))
+        self.assertTrue(np.all(refreshed <= 2.0))
+
     def test_genetic_mutations_change_broader_satellite_subsets(self):
         parents = np.zeros((1024, 6 * self.n_sat))
         children = mutate_candidates(
@@ -81,7 +139,7 @@ class PopulationAlgorithmTests(unittest.TestCase):
                 np.random.default_rng(12),
             )
 
-    def test_genetic_and_block_anneal_proposals_are_bounded(self):
+    def test_genetic_and_dual_annealing_proposals_are_bounded(self):
         population = np.zeros((8, 6 * self.n_sat))
         population[4:] = 0.25
         fitnesses = np.arange(8, dtype=np.float64)
@@ -100,15 +158,14 @@ class PopulationAlgorithmTests(unittest.TestCase):
             0.35,
             1.0,
         )
-        proposals = make_block_proposals(
+        proposals = make_dual_annealing_proposals(
             population[:4],
-            population[4:],
             self.lower,
             self.upper,
             self.n_sat,
             self.mutation_map,
             rng,
-            0.12,
+            DUAL_ANNEAL_INITIAL_TEMPERATURE,
         )
 
         for candidates in (children, proposals):
@@ -117,23 +174,26 @@ class PopulationAlgorithmTests(unittest.TestCase):
             self.assertTrue(np.all(candidates >= self.lower))
             self.assertTrue(np.all(candidates <= self.upper))
 
-    def test_block_annealing_includes_full_formation_moves(self):
-        population = np.zeros((2000, 6 * self.n_sat))
-        proposals = make_block_proposals(
-            population,
-            population,
-            np.full(6 * self.n_sat, -1.0),
-            np.full(6 * self.n_sat, 1.0),
-            self.n_sat,
-            np.eye(6) * 0.01,
-            np.random.default_rng(20),
-            0.12,
+    def test_hybrid_combines_cma_samples_with_annealed_visits(self):
+        rng = np.random.default_rng(312)
+        cma_candidates = random_candidates(
+            32, self.lower, self.upper, self.n_sat, 1.0, rng
         )
-        changed_counts = np.any(
-            proposals.reshape(-1, 6, self.n_sat) != 0.0, axis=1
-        ).sum(axis=1)
+        proposals = make_hybrid_proposals(
+            cma_candidates,
+            self.lower,
+            self.upper,
+            self.n_sat,
+            self.mutation_map,
+            rng,
+            DUAL_ANNEAL_INITIAL_TEMPERATURE,
+        )
 
-        self.assertTrue(np.any(changed_counts == self.n_sat))
+        self.assertEqual(proposals.shape, cma_candidates.shape)
+        self.assertTrue(np.isfinite(proposals).all())
+        self.assertTrue(np.all(proposals >= self.lower))
+        self.assertTrue(np.all(proposals <= self.upper))
+        self.assertTrue(np.any(proposals != cma_candidates))
 
     def test_differential_evolution_generates_small_batches(self):
         population = np.random.default_rng(10).uniform(
@@ -154,6 +214,30 @@ class PopulationAlgorithmTests(unittest.TestCase):
         self.assertEqual(children.shape, (1, 6 * self.n_sat))
         self.assertEqual(targets.shape, (1,))
         self.assertEqual(len(immigrants), 1)
+
+    def test_differential_evolution_accepts_pbest_guidance(self):
+        population = np.random.default_rng(102).uniform(
+            self.lower, self.upper, size=(32, 6 * self.n_sat)
+        )
+        population_fitness = np.arange(32, dtype=np.float64)
+
+        children, targets, immigrants = make_de_offspring(
+            population,
+            16,
+            self.lower,
+            self.upper,
+            self.n_sat,
+            1.0,
+            np.random.default_rng(103),
+            1.0,
+            population[0],
+            population_fitness=population_fitness,
+        )
+
+        self.assertEqual(children.shape, (16, 6 * self.n_sat))
+        self.assertTrue(np.isfinite(children).all())
+        self.assertTrue(np.all(children >= self.lower))
+        self.assertTrue(np.all(children <= self.upper))
 
     def test_de_samples_four_distinct_indices_per_trial(self):
         indices = sample_de_indices(256, 4, np.random.default_rng(13))
@@ -269,11 +353,25 @@ class PopulationAlgorithmTests(unittest.TestCase):
         self.assertGreaterEqual(de_scale, 0.25)
         self.assertGreaterEqual(genetic_scale, 0.5)
 
-    def test_block_annealing_uses_its_own_cooling_temperature(self):
-        self.assertEqual(block_annealing_temperature(0.005, 1, 100), 0.005)
-        self.assertAlmostEqual(
-            block_annealing_temperature(0.005, 400, 100), 0.0002500296875
+    def test_dual_annealing_temperature_cools_then_restarts(self):
+        initial = dual_annealing_temperature(1, 100)
+        cooled = dual_annealing_temperature(20, 100)
+        restarted = dual_annealing_temperature(101, 100)
+
+        self.assertGreater(initial, cooled)
+        self.assertEqual(initial, restarted)
+
+    def test_dual_annealing_accepts_improvements_and_plateau_moves(self):
+        accepted = dual_annealing_acceptance_mask(
+            np.asarray([-1.0, 0.0, 0.0, 0.1]),
+            np.asarray([0.0, 0.0, 0.0, 0.0]),
+            np.asarray([0.0, 2.0, 1.0, 0.0]),
+            np.asarray([0.0, 1.0, 1.0, 0.0]),
+            temperature=0.001,
+            rng=np.random.default_rng(211),
         )
+
+        np.testing.assert_array_equal(accepted, [True, True, True, False])
 
     def test_no_eligible_parent_trials_have_zero_improvement_rate(self):
         self.assertEqual(parent_improvement_rate([-2.0], [-1.0], [0]), 0.0)

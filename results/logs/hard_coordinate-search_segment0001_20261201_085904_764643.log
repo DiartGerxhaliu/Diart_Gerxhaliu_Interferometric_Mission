@@ -1,0 +1,14 @@
+Started: 2026-12-01T08:59:04+01:00
+Segment: 1; case: hard; algorithm: coordinate-search
+Starting best candidate/checkpoint: -1.54491374182
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\benchmarks\run_coordinate_search.py", line 658, in <module>
+    main()
+  File "C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\benchmarks\run_coordinate_search.py", line 269, in main
+    raise ValueError("Coordinate-search checkpoint case/seed does not match.")
+ValueError: Coordinate-search checkpoint case/seed does not match.
+
+Search exited with code 1.

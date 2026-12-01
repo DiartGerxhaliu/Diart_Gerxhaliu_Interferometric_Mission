@@ -1,0 +1,45 @@
+Started: 2026-12-01T09:22:56+01:00
+Segment: 1; case: hard; algorithm: de
+Starting best candidate/checkpoint: -1.54491374182
+
+Seeding from saved best: results\cases\hard_min_best.npz
+Loaded and re-evaluated 12 diverse archive members: results\cases\hard_diverse_archive.npz
+Search: de | GPU-batched population
+Case: hard | ESA problem: large-observatory-in-halo
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 4096 | Batch: 2048 | Velocity bound: 10.0 | Seed: 239817
+Starting fitness: -1.5449137418203451
+progress 55309/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.250
+progress 106509/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.250
+progress 157709/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.250
+progress 210957/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 262157/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.250
+progress 313357/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.299
+progress 364557/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.625
+progress 417805/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 469005/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.314
+progress 520205/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.461
+progress 571405/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.965
+progress 624653/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 675853/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.349
+progress 727053/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.512
+progress 778253/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.072
+progress 831501/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 882701/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.314
+progress 933901/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.519
+progress 985101/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.086
+progress 1038349/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 1089549/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.254
+progress 1140749/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.362
+progress 1191949/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.759
+progress 1245197/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 1296397/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.314
+progress 1347597/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.475
+progress 1398797/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.994
+progress 1452045/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.000
+progress 1503245/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.387
+progress 1554445/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 0.604
+progress 1605645/10000000; best fitness -1.54491374182; population best -1.54491374182; mutation scale 1.264
+
+Interrupted by user before this segment completed.

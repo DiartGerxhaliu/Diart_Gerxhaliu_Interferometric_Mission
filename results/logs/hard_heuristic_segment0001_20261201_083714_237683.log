@@ -1,0 +1,266 @@
+Started: 2026-12-01T08:37:14+01:00
+Segment: 1; case: hard; algorithm: heuristic
+Starting best candidate/checkpoint: -1.54491374182
+
+Continuing RNG stream from: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\cases\hard_optimizer_rng.npz
+Seeding from saved best: results\cases\hard_min_best.npz
+Search: heuristic | GPU-batched population
+Case: hard | ESA problem: large-observatory-in-halo
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 4096 | Batch: 2048 | Velocity bound: 10.0 | Seed: 43
+Starting fitness: -1.5449137418203451
+progress 55297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 106497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 157697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 1; mutation scale 1; weakest observation 1
+progress 208897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 260097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 311297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 362497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 2; mutation scale 2; weakest observation 1
+progress 413697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 464897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 516097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 567297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 3; mutation scale 4; weakest observation 1
+progress 618497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 669697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 720897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 772097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 4; mutation scale 1; weakest observation 1
+progress 823297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 874497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 925697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 976897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 5; mutation scale 2; weakest observation 1
+progress 1028097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 1079297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 1130497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 1181697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 6; mutation scale 4; weakest observation 1
+progress 1232897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 1284097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 1335297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 1386497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 7; mutation scale 1; weakest observation 1
+progress 1437697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 1488897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 1540097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 1591297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 8; mutation scale 2; weakest observation 1
+progress 1642497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 1693697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 1744897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 1796097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 9; mutation scale 4; weakest observation 1
+progress 1847297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 1898497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 1949697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 2000897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 10; mutation scale 1; weakest observation 1
+progress 2052097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 2103297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 2154497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 2205697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 11; mutation scale 2; weakest observation 1
+progress 2256897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 2308097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 2359297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 2410497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 12; mutation scale 4; weakest observation 1
+progress 2461697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 2512897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 2564097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 2615297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 13; mutation scale 1; weakest observation 1
+progress 2666497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 2717697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 2768897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 2820097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 14; mutation scale 2; weakest observation 1
+progress 2871297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 2922497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 2973697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 3024897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 15; mutation scale 4; weakest observation 1
+progress 3076097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 3127297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 3178497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 3229697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 16; mutation scale 1; weakest observation 1
+progress 3280897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 3332097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 3383297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 3434497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 17; mutation scale 2; weakest observation 1
+progress 3485697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 3536897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 3588097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 3639297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 18; mutation scale 4; weakest observation 1
+progress 3690497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 3741697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 3792897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 3844097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 19; mutation scale 1; weakest observation 1
+progress 3895297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 3946497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 3997697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 4048897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 20; mutation scale 2; weakest observation 1
+progress 4100097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 4151297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 4202497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 4253697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 21; mutation scale 4; weakest observation 1
+progress 4304897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 4356097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 4407297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 4458497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 22; mutation scale 1; weakest observation 1
+progress 4509697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 4560897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 4612097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 4663297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 23; mutation scale 2; weakest observation 1
+progress 4714497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 4765697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 4816897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 4868097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 24; mutation scale 4; weakest observation 1
+progress 4919297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 4970497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 5021697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 5072897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 25; mutation scale 1; weakest observation 1
+progress 5124097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 5175297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 5226497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 5277697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 26; mutation scale 2; weakest observation 1
+progress 5328897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 5380097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 5431297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 5482497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 27; mutation scale 4; weakest observation 1
+progress 5533697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 5584897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 5636097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 5687297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 28; mutation scale 1; weakest observation 1
+progress 5738497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 5789697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 5840897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 5892097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 29; mutation scale 2; weakest observation 1
+progress 5943297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 5994497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 6045697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 6096897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 30; mutation scale 4; weakest observation 1
+progress 6148097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 6199297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 6250497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 6301697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 31; mutation scale 1; weakest observation 1
+progress 6352897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 6404097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 6455297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 6506497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 32; mutation scale 2; weakest observation 1
+progress 6557697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 6608897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 6660097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 6711297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 33; mutation scale 4; weakest observation 1
+progress 6762497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 6813697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 6864897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 6916097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 34; mutation scale 1; weakest observation 1
+progress 6967297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 7018497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 7069697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 7120897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 35; mutation scale 2; weakest observation 1
+progress 7172097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 7223297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 7274497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 7325697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 36; mutation scale 4; weakest observation 1
+progress 7376897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 7428097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 7479297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 7530497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 37; mutation scale 1; weakest observation 1
+progress 7581697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 7632897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 7684097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 7735297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 38; mutation scale 2; weakest observation 1
+progress 7786497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 7837697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 7888897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 7940097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 39; mutation scale 4; weakest observation 1
+progress 7991297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 8042497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 8093697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 8144897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 40; mutation scale 1; weakest observation 1
+progress 8196097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 8247297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 8298497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 8349697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 41; mutation scale 2; weakest observation 1
+progress 8400897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 8452097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 8503297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 8554497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 42; mutation scale 4; weakest observation 1
+progress 8605697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 8656897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 8708097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 8759297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 43; mutation scale 1; weakest observation 1
+progress 8810497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 8861697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 8912897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 8964097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 44; mutation scale 2; weakest observation 1
+progress 9015297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 9066497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 9117697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 9168897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 45; mutation scale 4; weakest observation 1
+progress 9220097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 9271297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 9322497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 9373697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+Coverage-heuristic restart 46; mutation scale 1; weakest observation 1
+progress 9424897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 1
+progress 9476097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 9527297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+progress 9578497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 1
+Coverage-heuristic restart 47; mutation scale 2; weakest observation 1
+progress 9629697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 2
+progress 9680897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 9732097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+progress 9783297/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 2
+Coverage-heuristic restart 48; mutation scale 4; weakest observation 1
+progress 9834497/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation pending; mutation scale 4
+progress 9885697/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 9936897/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 9988097/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+progress 10000000/10000000; best fitness -1.54491374182; population best -1.54491374182; weakest observation 1; mutation scale 4
+CPU verification deferred to launcher.
+Final GPU fitness: -1.5449137418203451
+Evaluations: 10000000
+Elapsed seconds: 1228.15
+Saved best: results\cases\hard_min_best.npz
+Final fitness: -1.5449137418203451
+Saved RNG checkpoint: results\cases\hard_optimizer_rng.npz
+
+Run-local best (including starting candidate): -1.54491374182
+Improved saved best this run: no
