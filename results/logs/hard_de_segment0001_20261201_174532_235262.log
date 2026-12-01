@@ -1,0 +1,24 @@
+Started: 2026-12-01T17:45:32+01:00
+Segment: 1; case: hard; algorithm: de
+Starting best candidate/checkpoint: -1.55919095776
+
+Continuing RNG stream from: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\cases\hard_optimizer_rng.npz
+Seeding from saved best: results\cases\hard_min_best.npz
+Loaded and re-evaluated 12 diverse archive members: results\cases\hard_diverse_archive.npz
+Search: de | GPU-batched population
+Case: hard | ESA problem: large-observatory-in-halo
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 4096 | Batch: 2048 | Velocity bound: 10.0 | Seed: 239817
+Starting fitness: -1.5591909577632364
+progress 10000/10000; best fitness -1.55919095776; population best -1.55919095776; mutation scale 0.729
+CPU verification deferred to launcher.
+Final GPU fitness: -1.5591909577632364
+Evaluations: 10000
+Elapsed seconds: 0.23
+Saved best: results\cases\hard_min_best.npz
+Final fitness: -1.5591909577632364
+Saved RNG checkpoint: results\cases\hard_optimizer_rng.npz
+
+Run-local best (including starting candidate): -1.55919095776
+Improved saved best this run: no

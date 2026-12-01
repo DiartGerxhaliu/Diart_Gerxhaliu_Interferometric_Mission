@@ -26,6 +26,8 @@ ALGORITHMS = (
     "genetic",
     "hybrid",
     "heuristic",
+    "lp-grid",
+    "multisat-grid",
 )
 DEFAULT_ALGORITHMS = {
     "easy": "coordinate-search",
@@ -39,6 +41,8 @@ SEARCH_CYCLES = {
         "genetic",
         "hybrid",
         "heuristic",
+        "lp-grid",
+        "multisat-grid",
     ),
     "medium": (
         "de",
@@ -46,6 +50,8 @@ SEARCH_CYCLES = {
         "genetic",
         "hybrid",
         "heuristic",
+        "lp-grid",
+        "multisat-grid",
     ),
     "hard": (
         "de",
@@ -53,6 +59,8 @@ SEARCH_CYCLES = {
         "genetic",
         "hybrid",
         "heuristic",
+        "lp-grid",
+        "multisat-grid",
     ),
 }
 
@@ -72,7 +80,9 @@ def parse_args():
         "--algorithm",
         choices=("auto",) + ALGORITHMS,
         default="auto",
-        help="auto rotates through the case's algorithms every segment",
+        help=(
+            "auto rotates through all case algorithms each segment"
+        ),
     )
     parser.add_argument("--batch-size", type=int, default=2048)
     parser.add_argument(
@@ -80,10 +90,13 @@ def parse_args():
         type=int,
         default=None,
         help=(
-            "evaluation limit per segment (overrides the algorithm's default; "
-            "auto applies this limit to each algorithm segment)"
+            "evaluation or LP-call limit per segment (overrides the algorithm's "
+            "default; auto applies this limit to each algorithm segment)"
         ),
     )
+    parser.add_argument("--lp-limit", type=int, default=50_000)
+    parser.add_argument("--lp-improvements", type=int, default=1)
+    parser.add_argument("--lp-epsilon", type=float, default=1e-5)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument(
         "--target-score",
@@ -154,24 +167,65 @@ def next_search_algorithm(case_id, current_algorithm):
     return cycle[(cycle.index(current_algorithm) + 1) % len(cycle)]
 
 
-def build_search_command(args, algorithm=None):
+def glop_available():
+    try:
+        from ortools.linear_solver import pywraplp
+    except ImportError:
+        return False
+    return pywraplp.Solver.CreateSolver("GLOP") is not None
+
+
+def validate_auto_dependencies(args):
+    if (
+        args.algorithm == "auto"
+        and "lp-grid" in SEARCH_CYCLES[args.case]
+        and not glop_available()
+    ):
+        raise SystemExit(
+            "Auto includes lp-grid, which requires GLOP from OR-Tools. "
+            "Install it with: python -m pip install -r requirements-lp.txt"
+        )
+
+
+def build_search_command(args, algorithm=None, segment_number=1):
     selected_algorithm = algorithm or (
         DEFAULT_ALGORITHMS[args.case]
         if args.algorithm == "auto"
         else args.algorithm
     )
+    if segment_number < 1:
+        raise ValueError("segment-number must be positive.")
     coordinate_search = selected_algorithm == "coordinate-search"
+    lp_grid_search = selected_algorithm == "lp-grid"
+    multisat_grid_search = selected_algorithm == "multisat-grid"
     if args.rng_jump < 0:
         raise ValueError("rng-jump must be non-negative.")
     if args.iterations is not None and args.iterations <= 0:
         raise ValueError("iterations must be positive.")
     if (
-        coordinate_search
+        (coordinate_search or lp_grid_search or multisat_grid_search)
         and args.algorithm != "auto"
         and (args.resume_rng is not None or args.rng_jump)
     ):
-        raise ValueError("--resume-rng and --rng-jump apply only to population algorithms.")
-    if args.algorithm == "auto":
+        raise ValueError(
+            "--resume-rng and --rng-jump apply only to population algorithms."
+        )
+    if lp_grid_search:
+        if args.lp_improvements <= 0:
+            raise ValueError("lp-improvements must be positive.")
+        if args.lp_limit <= 0:
+            raise ValueError("lp-limit must be positive.")
+        if (
+            not np.isfinite(args.lp_epsilon)
+            or not 0 < args.lp_epsilon < 1 / (4 * get_case(args.case)["grid_size"])
+        ):
+            raise ValueError(
+                "lp-epsilon must be positive and smaller than 1/(4*grid_size)."
+            )
+        budget = args.lp_limit
+    elif multisat_grid_search:
+        budget = 100_000
+    elif args.algorithm == "auto":
         budget = 5_000_000
     else:
         budget = (
@@ -220,6 +274,54 @@ def build_search_command(args, algorithm=None):
             str(args.anneal_temperature),
             "--skip-cpu-verification",
         ]
+    elif lp_grid_search:
+        output_path = RESULTS_DIR / "experiments" / (
+            f"{args.case}_lp_grid_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}.npz"
+        )
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_lp_grid_search",
+            "--case",
+            args.case,
+            "--lp-limit",
+            str(budget),
+            "--improvements",
+            str(args.lp_improvements),
+            "--epsilon",
+            str(args.lp_epsilon),
+            "--output",
+            str(output_path),
+            "--promote",
+        ]
+        if args.target_score is not None:
+            command.append(f"--target-score={args.target_score}")
+    elif multisat_grid_search:
+        seed = (args.seed if args.seed is not None else 239817) + segment_number - 1
+        output_path = RESULTS_DIR / "experiments" / (
+            f"{args.case}_multisat_grid_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}_"
+            f"seed{seed}.npz"
+        )
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_grid_pair_search",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--batch-size",
+            str(args.batch_size),
+            "--seed",
+            str(seed),
+            "--output",
+            str(output_path),
+            "--promote",
+        ]
+        if args.target_score is not None:
+            command.append(f"--target-score={args.target_score}")
     else:
         default_rng = CASE_RESULTS_DIR / f"{args.case}_optimizer_rng.npz"
         resume_rng = args.resume_rng
@@ -317,8 +419,15 @@ def run_search_and_log(command, case_id, algorithm, segment_number):
             log.write("\nInterrupted by user before this segment completed.\n")
             log.flush()
             try:
-                process.wait(timeout=10)
+                timeout = 60 if algorithm in ("lp-grid", "multisat-grid") else 10
+                process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
+                if algorithm == "multisat-grid":
+                    log.write(
+                        "Grid search did not finish its interrupt-save within "
+                        "60 seconds; any atomic best-checkpoint remains on disk.\n"
+                    )
+                    log.flush()
                 process.terminate()
                 process.wait()
             raise
@@ -421,6 +530,7 @@ def write_candidate_submission(case_id):
 
 def main():
     args = parse_args()
+    validate_auto_dependencies(args)
     if args.target_score is not None:
         best_path = CASE_RESULTS_DIR / f"{args.case}_min_best.npz"
         with np.load(best_path, allow_pickle=False) as saved:
@@ -438,7 +548,8 @@ def main():
         else args.algorithm
     )
     print(
-        f"Running {active_algorithm} for {args.case} continuously"
+        f"Running {active_algorithm} for {args.case}"
+        f"{' once' if args.algorithm == 'lp-grid' else ' continuously'}"
         f"{' with automatic algorithm switching' if args.algorithm == 'auto' else ''}. "
         "Press Ctrl+C to stop.",
         flush=True,
@@ -446,7 +557,9 @@ def main():
     try:
         while True:
             segment_number += 1
-            command = build_search_command(args, active_algorithm)
+            command = build_search_command(
+                args, active_algorithm, segment_number=segment_number
+            )
             print(
                 f"\nStarting segment {segment_number} with {active_algorithm}.",
                 flush=True,
@@ -455,14 +568,16 @@ def main():
                 command, args.case, active_algorithm, segment_number
             )
             write_submission_if_better(args.case)
+            if args.algorithm == "lp-grid":
+                break
             if args.algorithm == "auto":
                 next_algorithm = next_search_algorithm(
                     args.case, active_algorithm
                 )
                 print(
                     f"Segment complete; switching from {active_algorithm} "
-                    f"to {next_algorithm}. Auto rotates every 5,000,000 "
-                    "evaluations regardless of improvement.",
+                    f"to {next_algorithm}. Auto switches after each algorithm "
+                    "completes its segment, regardless of improvement.",
                     flush=True,
                 )
                 active_algorithm = next_algorithm

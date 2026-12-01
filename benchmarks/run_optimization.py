@@ -108,6 +108,15 @@ DE_RATE_PROBS = np.asarray([0.05, 0.10, 0.20, 0.30, 0.35], dtype=np.float64)
 DUAL_ANNEAL_VISIT = 2.62
 DUAL_ANNEAL_ACCEPT = -5.0
 DUAL_ANNEAL_INITIAL_TEMPERATURE = 0.05
+HYBRID_PROGRESS_EVALUATIONS = 5_000
+
+
+def should_report_progress(algorithm, generation, scored, last_reported, total):
+    if scored >= total:
+        return True
+    if algorithm == "hybrid":
+        return scored - last_reported >= HYBRID_PROGRESS_EVALUATIONS
+    return generation % 25 == 0
 
 
 @dataclass
@@ -1241,6 +1250,7 @@ def main() -> None:
 
         started = time.perf_counter()
         generation = 0
+        last_progress_scored = state.scored
 
         while state.scored < args.iterations and (
             args.target_score is None or state.best_fitness > args.target_score
@@ -1518,7 +1528,14 @@ def main() -> None:
                     if args.algorithm in ("de", "genetic"):
                         state.step_multiplier = 1.0
 
-            if generation % 25 == 0 or state.scored >= args.iterations:
+            if should_report_progress(
+                args.algorithm,
+                generation,
+                state.scored,
+                last_progress_scored,
+                args.iterations,
+            ):
+                last_progress_scored = state.scored
                 pop_best = state.best_fitness if args.algorithm == "hybrid" else pop_fitness.min()
                 if args.algorithm == "heuristic":
                     weakest_obs = (

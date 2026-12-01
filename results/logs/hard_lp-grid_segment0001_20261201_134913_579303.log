@@ -1,0 +1,18 @@
+Started: 2026-12-01T13:49:13+01:00
+Segment: 1; case: hard; algorithm: lp-grid
+Starting best candidate/checkpoint: -1.55324211779
+
+LP progress 1,000/500000; best -1.55324211779
+LP progress 2,000/500000; best -1.55324211779
+LP progress 3,000/500000; best -1.55324211779
+LP progress 4,000/500000; best -1.55324211779
+LP progress 5,000/500000; best -1.55324211779
+LP progress 6,000/500000; best -1.55324211779
+LP progress 7,000/500000; best -1.55324211779
+LP progress 8,000/500000; best -1.55324211779
+LP progress 9,000/500000; best -1.55324211779
+LP grid search hard: -1.55324211779; LP calls 9,337; stop no_improvement_in_catalog; search 2.04s; CPU verification 6.12s; difference 0
+Saved experiment: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\experiments\hard_lp_grid_20261201_134913_579303.npz
+
+Run-local best (including starting candidate): -1.55324211779
+Improved saved best this run: no

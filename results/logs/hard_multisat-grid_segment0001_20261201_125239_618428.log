@@ -1,0 +1,68 @@
+Started: 2026-12-01T12:52:39+01:00
+Segment: 1; case: hard; algorithm: multisat-grid
+Starting best candidate/checkpoint: -1.54491374182
+
+Multi-satellite grid search | case hard | seed 71211 | GPU NVIDIA GeForce RTX 5070 Laptop GPU | starting verified incumbent -1.54491374182
+progress 19,457/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 18,902; cache hits 555; elapsed 6.0s
+progress 39,937/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 38,038; cache hits 1,899; elapsed 11.8s
+progress 60,417/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 58,276; cache hits 2,141; elapsed 17.7s
+progress 80,897/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 76,602; cache hits 4,295; elapsed 23.6s
+progress 101,377/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 95,971; cache hits 5,406; elapsed 29.4s
+progress 121,857/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 115,470; cache hits 6,387; elapsed 35.4s
+progress 142,337/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 135,129; cache hits 7,208; elapsed 41.6s
+progress 162,817/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 154,579; cache hits 8,238; elapsed 47.5s
+progress 183,297/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 174,723; cache hits 8,574; elapsed 53.7s
+progress 203,777/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 194,578; cache hits 9,199; elapsed 59.7s
+progress 224,257/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 214,312; cache hits 9,945; elapsed 65.7s
+progress 244,737/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 233,429; cache hits 11,308; elapsed 71.6s
+progress 265,217/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 253,170; cache hits 12,047; elapsed 77.7s
+progress 285,697/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 272,506; cache hits 13,191; elapsed 83.8s
+progress 306,177/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 291,728; cache hits 14,449; elapsed 89.9s
+progress 326,657/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 311,233; cache hits 15,424; elapsed 96.0s
+progress 347,137/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 331,624; cache hits 15,513; elapsed 102.3s
+progress 367,617/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 348,656; cache hits 18,961; elapsed 108.3s
+progress 388,097/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 368,076; cache hits 20,021; elapsed 114.5s
+progress 408,577/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 387,948; cache hits 20,629; elapsed 120.7s
+progress 427,009/2000000; best -1.54491374182; walker -1.54134443783; temperature 0.005; unique scores 406,064; cache hits 20,945; elapsed 126.9s
+progress 440,321/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 418,496; cache hits 21,825; elapsed 131.8s
+progress 459,777/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 437,722; cache hits 22,055; elapsed 137.9s
+progress 480,257/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 457,526; cache hits 22,731; elapsed 144.1s
+progress 500,737/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 477,968; cache hits 22,769; elapsed 150.4s
+progress 521,217/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 498,252; cache hits 22,965; elapsed 156.8s
+progress 540,673/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 517,548; cache hits 23,125; elapsed 162.9s
+progress 561,153/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 537,810; cache hits 23,343; elapsed 169.1s
+progress 581,633/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 556,888; cache hits 24,745; elapsed 175.3s
+progress 602,113/2000000; best -1.54491374182; walker -1.54491374182; temperature 0.005; unique scores 576,603; cache hits 25,510; elapsed 181.5s
+evaluation 603,137: discrete best -1.5496728138
+progress 621,569/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 595,828; cache hits 25,741; elapsed 187.6s
+progress 642,049/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 615,170; cache hits 26,879; elapsed 193.8s
+progress 662,529/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 634,166; cache hits 28,363; elapsed 200.0s
+progress 683,009/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 654,048; cache hits 28,961; elapsed 206.3s
+progress 703,489/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 673,711; cache hits 29,778; elapsed 212.5s
+progress 722,945/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 692,875; cache hits 30,070; elapsed 218.6s
+progress 743,425/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 712,435; cache hits 30,990; elapsed 224.9s
+progress 763,905/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 731,700; cache hits 32,205; elapsed 231.2s
+progress 784,385/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 751,466; cache hits 32,919; elapsed 239.4s
+progress 804,865/2000000; best -1.5496728138; walker -1.5496728138; temperature 0.005; unique scores 771,878; cache hits 32,987; elapsed 246.2s
+progress 821,249/2000000; best -1.5496728138; walker -1.54134443783; temperature 0.005; unique scores 787,943; cache hits 33,306; elapsed 251.9s
+progress 833,537/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 800,000; cache hits 33,537; elapsed 256.9s
+progress 854,017/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 820,288; cache hits 33,729; elapsed 265.2s
+progress 868,353/2000000; best -1.5496728138; walker -1.53301606187; temperature 0.005; unique scores 834,279; cache hits 34,074; elapsed 270.5s
+progress 886,785/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 852,057; cache hits 34,728; elapsed 276.7s
+progress 907,265/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 871,993; cache hits 35,272; elapsed 283.1s
+progress 927,745/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 892,106; cache hits 35,639; elapsed 289.3s
+progress 948,225/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 912,089; cache hits 36,136; elapsed 295.5s
+progress 968,705/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 932,193; cache hits 36,512; elapsed 302.0s
+progress 989,185/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 952,173; cache hits 37,012; elapsed 308.5s
+progress 1,009,665/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 971,669; cache hits 37,996; elapsed 314.8s
+progress 1,030,145/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 991,781; cache hits 38,364; elapsed 321.0s
+progress 1,050,625/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 1,011,972; cache hits 38,653; elapsed 327.2s
+progress 1,071,105/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 1,031,601; cache hits 39,504; elapsed 333.5s
+progress 1,091,585/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 1,050,972; cache hits 40,613; elapsed 339.9s
+progress 1,112,065/2000000; best -1.5496728138; walker -1.52825698989; temperature 0.005; unique scores 1,071,022; cache hits 41,043; elapsed 346.2s
+progress 1,122,305/2000000; best -1.5496728138; walker -1.54015466984; temperature 0.005; unique scores 1,081,199; cache hits 41,106; elapsed 350.8s
+progress 1,132,545/2000000; best -1.5496728138; walker -1.54015466984; temperature 0.005; unique scores 1,091,031; cache hits 41,514; elapsed 355.5s
+progress 1,147,905/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 1,106,254; cache hits 41,651; elapsed 361.1s
+progress 1,168,385/2000000; best -1.5496728138; walker -1.54253420583; temperature 0.005; unique scores 1,126,609; cache hits 41,776; elapsed 367.4s
+
+Interrupted by user before this segment completed.

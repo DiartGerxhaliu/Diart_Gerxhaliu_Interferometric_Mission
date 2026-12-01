@@ -1,0 +1,9 @@
+Started: 2026-12-01T12:04:41+01:00
+Segment: 2; case: hard; algorithm: coordinate-search
+Starting best candidate/checkpoint: -1.54491374182
+
+Resuming after 235,231,791 evaluations; best -1.54491374182; seed 239817
+progress 51,202/5,000,000; best -1.54491374182; boundary moves per proposal 3
+progress 102,402/5,000,000; best -1.54491374182; boundary moves per proposal 2
+
+Interrupted by user before this segment completed.

@@ -6,7 +6,12 @@ from unittest.mock import patch
 
 import numpy as np
 from benchmarks.cma_es import default_population_size
-from main import build_search_command, next_search_algorithm
+from main import (
+    ALGORITHMS,
+    build_search_command,
+    next_search_algorithm,
+    validate_auto_dependencies,
+)
 from src.evaluation.cases import get_case
 
 
@@ -18,6 +23,9 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             rng_jump=0,
             batch_size=2048,
             iterations=None,
+            lp_limit=50_000,
+            lp_improvements=1,
+            lp_epsilon=1e-5,
             population_size=None,
             seed=42,
             velocity_bound=10.0,
@@ -36,7 +44,7 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
         self.assertEqual(command[algorithm_index + 1], "de")
         self.assertEqual(next_search_algorithm("medium", "de"), "coordinate-search")
 
-    def test_auto_gives_every_algorithm_a_five_million_evaluation_segment(self):
+    def test_auto_uses_default_budgets_for_all_algorithm_segments(self):
         for algorithm in (
             "coordinate-search",
             "de",
@@ -51,11 +59,18 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             self.assertEqual(
                 command[command.index(budget_argument) + 1], "5000000"
             )
+        lp_command = build_search_command(self.auto_args(), "lp-grid")
+        self.assertEqual(lp_command[lp_command.index("--lp-limit") + 1], "50000")
+        multisat_command = build_search_command(self.auto_args(), "multisat-grid")
+        self.assertEqual(
+            multisat_command[multisat_command.index("--evaluations") + 1],
+            "100000",
+        )
 
-    def test_auto_cycle_visits_all_five_algorithms(self):
+    def test_auto_cycle_visits_all_seven_algorithms(self):
         algorithm = "de"
         visited = []
-        for _ in range(5):
+        for _ in range(7):
             algorithm = next_search_algorithm("hard", algorithm)
             visited.append(algorithm)
 
@@ -66,6 +81,8 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
                 "genetic",
                 "hybrid",
                 "heuristic",
+                "lp-grid",
+                "multisat-grid",
                 "de",
             ],
         )
@@ -85,6 +102,106 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
 
         self.assertEqual(command[command.index("--algorithm") + 1], "hybrid")
         self.assertNotIn("--anneal-temperature", command)
+
+    def test_multisat_grid_is_selectable_from_main_with_a_100k_default(self):
+        args = self.auto_args()
+        args.algorithm = "multisat-grid"
+        args.seed = 71211
+
+        command = build_search_command(args)
+
+        self.assertIn("multisat-grid", ALGORITHMS)
+        self.assertEqual(command[command.index("-m") + 1], "benchmarks.run_grid_pair_search")
+        self.assertEqual(command[command.index("--evaluations") + 1], "100000")
+        self.assertEqual(command[command.index("--seed") + 1], "71211")
+        self.assertIn("--promote", command)
+        self.assertIn("--output", command)
+
+    def test_multisat_grid_respects_an_explicit_evaluation_limit(self):
+        args = self.auto_args()
+        args.algorithm = "multisat-grid"
+        args.iterations = 250_000
+
+        command = build_search_command(args)
+
+        self.assertEqual(command[command.index("--evaluations") + 1], "250000")
+
+    def test_multisat_auto_segments_use_reproducible_distinct_seeds(self):
+        args = self.auto_args()
+
+        first = build_search_command(args, "multisat-grid", segment_number=7)
+        next_cycle = build_search_command(args, "multisat-grid", segment_number=14)
+
+        self.assertEqual(first[first.index("--seed") + 1], "48")
+        self.assertEqual(next_cycle[next_cycle.index("--seed") + 1], "55")
+
+    def test_auto_grid_segments_ignore_population_rng_checkpoint_options(self):
+        args = self.auto_args()
+        args.resume_rng = Path("population-rng.npz")
+        args.rng_jump = 17
+
+        lp_command = build_search_command(args, "lp-grid")
+        multisat_command = build_search_command(args, "multisat-grid")
+
+        self.assertIn("benchmarks.run_lp_grid_search", lp_command)
+        self.assertIn("benchmarks.run_grid_pair_search", multisat_command)
+
+    def test_lp_grid_is_explicit_and_uses_its_lp_budget(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.algorithm = "lp-grid"
+        args.lp_limit = 12_345
+        args.lp_improvements = 2
+
+        command = build_search_command(args)
+
+        self.assertIn("lp-grid", ALGORITHMS)
+        self.assertEqual(
+            command[command.index("-m") + 1], "benchmarks.run_lp_grid_search"
+        )
+        self.assertEqual(command[command.index("--lp-limit") + 1], "12345")
+        self.assertEqual(command[command.index("--improvements") + 1], "2")
+        self.assertIn("--promote", command)
+
+    def test_lp_grid_uses_iterations_as_an_lp_budget_override(self):
+        args = self.auto_args()
+        args.algorithm = "lp-grid"
+        args.iterations = 2_500
+
+        command = build_search_command(args)
+
+        self.assertEqual(command[command.index("--lp-limit") + 1], "2500")
+
+    def test_lp_grid_forwards_target_score_in_auto(self):
+        args = self.auto_args()
+        args.target_score = -1.56
+
+        command = build_search_command(args, "lp-grid")
+
+        self.assertIn("--target-score=-1.56", command)
+
+    def test_lp_grid_rejects_population_rng_options(self):
+        args = self.auto_args()
+        args.algorithm = "lp-grid"
+        args.rng_jump = 1
+
+        with self.assertRaisesRegex(ValueError, "apply only to population algorithms"):
+            build_search_command(args)
+
+    def test_auto_fails_fast_with_install_instructions_when_glop_is_missing(self):
+        args = self.auto_args()
+
+        with patch("main.glop_available", return_value=False):
+            with self.assertRaisesRegex(SystemExit, "requirements-lp.txt"):
+                validate_auto_dependencies(args)
+
+    def test_multisat_grid_rejects_population_rng_options(self):
+        args = self.auto_args()
+        args.algorithm = "multisat-grid"
+        args.rng_jump = 1
+
+        with self.assertRaisesRegex(ValueError, "apply only to population algorithms"):
+            build_search_command(args)
 
     def test_explicit_iteration_limit_overrides_population_and_coordinate_budgets(self):
         args = self.auto_args()

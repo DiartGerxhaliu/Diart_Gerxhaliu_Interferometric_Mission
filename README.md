@@ -2,15 +2,15 @@
 
 A CUDA-accelerated Python search system for ESA's SpOC-3 Interferometric Mission challenge. The project optimizes independent satellite formations for three official cases, verifies candidates against the supplied Heyoka CPU evaluators, and writes ESA submission JSON files.
 
-> **Current status:** the repository includes live candidate archives and search logs. The most recent committed improvement improved the medium case to `-1.8994646044021417`. The hard case remains at `-1.5449137418203451` in the latest saved candidate/log data.
+> **Current status:** the latest saved hard candidate is `-1.5532421177870315`, verified against the official Heyoka CPU evaluator after LP-guided grid search. Medium remains at `-1.904223676383105`.
 
 ## Cases
 
 | Case | ESA problem | Orbit | Satellites | Grid | Saved fitness |
 |---|---|---|---:|---:|---:|
 | Easy | `tiny-observatory-in-dro` | DRO | 5 | 11³ | `-0.142857142857` |
-| Medium | `large-observatory-in-dro` | DRO | 40 | 21³ | `-1.8994646044021417` |
-| Hard | `large-observatory-in-halo` | HALO | 40 | 21³ | `-1.5449137418203451` |
+| Medium | `large-observatory-in-dro` | DRO | 40 | 21³ | `-1.904223676383105` |
+| Hard | `large-observatory-in-halo` | HALO | 40 | 21³ | `-1.5532421177870315` |
 
 Fitness values come from the repository's candidate archives and ESA reference evaluators. Treat them as the current search incumbent, not a benchmark leaderboard.
 
@@ -53,12 +53,26 @@ Each candidate is a flat float64 vector containing six blocks:
 | `genetic` | Rank selection with satellite crossover, archive-seeded basin neighborhoods at initialization and refreshes, and broader mutations. |
 | `hybrid` | One GPU-batched search combining full-covariance CMA-ES proposals with heavy-tailed annealing visits and temperature-based population acceptance. |
 | `heuristic` | Coverage-guided mutations using the weakest observation and satellite-specific grid guidance. |
+| `lp-grid` | Coverage-ranked grid best response; a GLOP linear program finds feasible states for target cells. |
 | `coordinate-search` | Directly explores grid-boundary transitions and selected-satellite changes. |
-| `auto` | Runs fixed segments and cycles through coordinate search, DE, genetic, the CMA/annealing hybrid, and heuristic search. |
+| `multisat-grid` | Experimental discrete search combining projected-difference-guided 3D cells with multi-satellite moves. |
+| `auto` | Cycles through all seven algorithms, including LP-grid and multi-satellite grid search. |
 
 The official score is discrete. All population methods additionally rank by the sum of observation scores when the weakest-observation fitness ties, but this secondary score never replaces CPU fitness in saved candidates.
 
 `hybrid` is one search, not alternating standalone algorithms: CMA-ES generates covariance-guided candidates, annealing applies heavy-tailed block visits to a subset, and temperature-based acceptance updates the shared population. The resulting candidates also train CMA-ES's covariance.
+
+`lp-grid` runs one search segment when selected directly; in `auto`, it runs
+once per cycle before moving to the next algorithm. Both grid algorithms are
+also independently selectable. LP-grid uses the official ESA state-transition
+matrices and discrete score, and only promotes candidates after official
+Heyoka CPU verification. Since `auto` now includes LP-grid, install its optional
+solver before starting:
+
+```powershell
+& $python -m pip install -r requirements-lp.txt
+& $python -u main.py --hard --algorithm lp-grid --lp-limit 50000
+```
 
 ## Quick start
 
@@ -85,6 +99,8 @@ Select an algorithm explicitly:
 & $python -u main.py --hard --algorithm coordinate-search
 & $python -u main.py --hard --algorithm hybrid
 & $python -u main.py --hard --algorithm heuristic
+& $python -u main.py --medium --algorithm multisat-grid --iterations 100000
+& $python -u main.py --hard --algorithm lp-grid --lp-limit 50000 --lp-improvements 1
 ```
 
 `main.py` writes each completed segment to `results/logs/`, then updates a submission only after CPU verification. Press Ctrl+C to stop a continuous run.
@@ -128,6 +144,23 @@ Run coordinate search directly:
   --seed 777
 ```
 
+The experimental discrete multi-satellite search targets 3D grid cells by
+their combined projected-difference gain, then scores unique configurations
+in GPU batches. Each result is checked with the official CPU evaluator and
+saved separately under `results/experiments/`. It checkpoints each new best
+and verifies/saves the best-so-far candidate on Ctrl+C. Run it through
+`main.py` to promote a strictly better verified candidate automatically; use
+the standalone runner when you need to choose a custom initial candidate:
+
+```powershell
+& $python -u -m benchmarks.run_grid_pair_search `
+  --case hard `
+  --evaluations 100000 `
+  --batch-size 2048 `
+  --seed 239821 `
+  --promote
+```
+
 The standalone random-search tool is also available:
 
 ```powershell
@@ -140,10 +173,19 @@ Use a fresh seed and a separate checkpoint path for each independent experiment.
 
 The default budgets are implemented in [`main.py`](main.py):
 
-- `auto`: 5 million evaluations per algorithm segment.
+- `auto`: 5 million evaluations per standard algorithm segment; LP-grid uses
+  50,000 LP calls and multisat-grid uses 100,000 evaluations by default.
 - Explicit coordinate search: 10 million evaluations unless `--iterations` is supplied.
+- Multisat-grid: 100,000 evaluations unless `--iterations` is supplied.
+- LP-grid: 50,000 LP calls unless `--lp-limit` or `--iterations` is supplied.
+
+`--iterations` overrides the segment budget for every algorithm; for LP-grid,
+it counts LP solver calls rather than candidate fitness evaluations.
 - Explicit hard DE: 10 million evaluations unless `--iterations` is supplied.
 - Other explicit population searches: 2 million evaluations unless `--iterations` is supplied.
+
+Hybrid CMA progress is printed about every 5,000 evaluations; this changes
+terminal update frequency only, not the search budget or population.
 
 Useful `main.py` options:
 
@@ -158,6 +200,9 @@ Useful `main.py` options:
 --target-score F     Stop the cutoff after this best score is reached
 --resume-rng PATH    Resume a population RNG checkpoint
 --rng-jump N         Advance the RNG stream
+--lp-limit N         LP calls for the one-shot lp-grid search
+--lp-improvements N  Accepted improvements for lp-grid
+--lp-epsilon F       Interior margin for lp-grid feasibility constraints
 ```
 
 `--target-score` is not a termination flag. Once the target is reached, it removes the score cutoff and the continuous run continues.
@@ -235,7 +280,9 @@ main.py                         Continuous case and algorithm launcher
 benchmarks/
   run_optimization.py           CUDA population search runner
   run_coordinate_search.py      Grid-boundary coordinate search
+  run_grid_pair_search.py       Discrete multi-satellite search experiment
   run_random_search.py          Independent random search
+  discrete_local_search.py      Exact grid-difference scoring and moves
   coverage_heuristic.py         Coverage-guided heuristic
   cma_es.py                     Full-covariance CMA-ES
   build_submission.py           CPU verification and ESA JSON generation

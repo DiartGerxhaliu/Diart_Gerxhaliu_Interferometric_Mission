@@ -21,6 +21,7 @@ from benchmarks.run_optimization import (
     random_candidates,
     rank_fitnesses,
     sample_de_indices,
+    should_report_progress,
     update_de_population,
 )
 
@@ -31,6 +32,30 @@ class PopulationAlgorithmTests(unittest.TestCase):
         self.lower = np.full(6 * self.n_sat, -1.0)
         self.upper = np.full(6 * self.n_sat, 1.0)
         self.mutation_map = np.random.default_rng(7).normal(size=(6, 6)) * 0.01
+
+    def test_hybrid_progress_is_reported_every_5000_evaluations(self):
+        self.assertFalse(
+            should_report_progress("hybrid", 249, 4_980, 0, 5_000_000)
+        )
+        self.assertTrue(
+            should_report_progress("hybrid", 250, 5_000, 0, 5_000_000)
+        )
+        self.assertFalse(
+            should_report_progress("hybrid", 375, 7_500, 5_000, 5_000_000)
+        )
+        self.assertTrue(
+            should_report_progress("hybrid", 500, 10_000, 5_000, 5_000_000)
+        )
+        self.assertTrue(
+            should_report_progress("hybrid", 251, 5_020, 5_000, 5_020)
+        )
+        self.assertFalse(
+            should_report_progress("hybrid", 24, 480, 0, 5_000_000)
+        )
+
+    def test_other_algorithms_keep_their_25_generation_progress_cadence(self):
+        self.assertFalse(should_report_progress("de", 24, 480, 0, 5_000_000))
+        self.assertTrue(should_report_progress("de", 25, 500, 0, 5_000_000))
 
     def test_genetic_mutation_uses_satellite_state_matrix(self):
         parents = np.zeros((4, 6 * self.n_sat))

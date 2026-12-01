@@ -1,0 +1,20 @@
+Started: 2026-12-01T12:51:19+01:00
+Segment: 2; case: medium; algorithm: multisat-grid
+Starting best candidate/checkpoint: -1.8994646044
+
+Multi-satellite grid search | case medium | seed 71211 | GPU NVIDIA GeForce RTX 5070 Laptop GPU | starting verified incumbent -1.8994646044
+progress 10,241/100000; best -1.8994646044; walker -1.8994646044; temperature 0.005; unique scores 10,194; cache hits 47; elapsed 4.0s
+progress 20,481/100000; best -1.8994646044; walker -1.8994646044; temperature 0.005; unique scores 20,302; cache hits 179; elapsed 8.2s
+progress 30,721/100000; best -1.8994646044; walker -1.8994646044; temperature 0.005; unique scores 30,059; cache hits 662; elapsed 12.2s
+progress 41,985/100000; best -1.8994646044; walker -1.8994646044; temperature 0.005; unique scores 41,084; cache hits 901; elapsed 16.4s
+progress 56,321/100000; best -1.8994646044; walker -1.88994646044; temperature 0.005; unique scores 54,784; cache hits 1,537; elapsed 20.9s
+progress 71,681/100000; best -1.8994646044; walker -1.89232599643; temperature 0.005; unique scores 69,499; cache hits 2,182; elapsed 25.4s
+progress 88,065/100000; best -1.8994646044; walker -1.89470553242; temperature 0.005; unique scores 85,189; cache hits 2,876; elapsed 30.0s
+progress 98,305/100000; best -1.8994646044; walker -1.89470553242; temperature 0.005; unique scores 95,387; cache hits 2,918; elapsed 33.9s
+progress 99,998/100000; best -1.8994646044; walker -1.89470553242; temperature 0.005; unique scores 97,005; cache hits 2,993; elapsed 35.0s
+CPU fitness: -1.8994646044; GPU/CPU difference: 0; evaluations 100,000; unique scores 97,007; cache hits 2,993; search 35.10s; CPU verification 6.90s; total 48.44s
+Saved experiment: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\experiments\medium_multisat_grid_20261201_125119_321499_seed71211.npz
+CPU-verified candidate is the stored best at: results\cases\medium_min_best.npz
+
+Run-local best (including starting candidate): -1.8994646044
+Improved saved best this run: no

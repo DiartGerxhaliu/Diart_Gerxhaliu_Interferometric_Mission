@@ -1,0 +1,16 @@
+Started: 2026-12-01T17:45:46+01:00
+Segment: 2; case: hard; algorithm: coordinate-search
+Starting best candidate/checkpoint: -1.55919095776
+
+Resuming after 250,334,193 evaluations; best -1.55919095776; seed 239817
+progress 4/10,000; best -1.55919095776; boundary moves per proposal 12
+Randomized 10/40 satellite states after 1,000,000 evaluations without a new best; score remains -1.55919095776
+CPU verification deferred to launcher.
+Final GPU fitness: -1.5591909577632364
+Total evaluations: 250344193
+Target: -1e+300
+Final fitness: -1.5591909577632364
+Checkpoint: results\cases\hard_boundary_checkpoint.npz
+
+Run-local best (including starting candidate): -1.55919095776
+Improved saved best this run: no
