@@ -1,0 +1,116 @@
+Started: 2026-12-01T21:16:13+01:00
+Segment: 16; case: hard; algorithm: coordinate-search
+Starting best candidate/checkpoint: -1.55919095776
+
+Resuming after 260,344,193 evaluations; best -1.55919095776; seed 239817
+progress 51,202/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 102,402/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 153,602/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 204,802/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 256,002/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 307,202/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 358,402/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 409,602/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 460,802/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 512,002/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 563,202/5,000,000; best -1.55919095776; boundary moves per proposal 1
+progress 614,402/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 665,602/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 716,802/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 768,002/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 819,202/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 870,402/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 921,602/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 972,802/5,000,000; best -1.55919095776; boundary moves per proposal 5
+Randomized 7/40 satellite states after 1,000,000 evaluations without a new best; score remains -1.55919095776
+progress 1,024,827/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 1,076,027/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 1,127,227/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 1,178,427/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 1,229,627/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 1,280,827/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 1,332,027/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 1,383,227/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 1,434,427/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 1,485,627/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 1,536,827/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 1,588,027/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 1,639,227/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 1,690,427/5,000,000; best -1.55919095776; boundary moves per proposal 1
+progress 1,741,627/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 1,792,827/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 1,844,027/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 1,895,227/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 1,946,427/5,000,000; best -1.55919095776; boundary moves per proposal 2
+Randomized 10/40 satellite states after 1,000,000 evaluations without a new best; score remains -1.55919095776
+progress 1,998,203/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 2,049,403/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 2,100,603/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 2,151,803/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 2,203,003/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 2,254,203/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 2,305,403/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 2,356,603/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 2,407,803/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 2,459,003/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 2,510,203/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 2,561,403/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 2,612,603/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 2,663,803/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 2,715,003/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 2,766,203/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 2,817,403/5,000,000; best -1.55919095776; boundary moves per proposal 1
+progress 2,868,603/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 2,919,803/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 2,971,003/5,000,000; best -1.55919095776; boundary moves per proposal 5
+Randomized 4/40 satellite states after 1,000,000 evaluations without a new best; score remains -1.55919095776
+progress 3,022,779/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 3,073,979/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 3,125,179/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 3,176,379/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 3,227,579/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 3,278,779/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 3,329,979/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 3,381,179/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 3,432,379/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 3,483,579/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 3,534,779/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 3,585,979/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 3,637,179/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 3,688,379/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 3,739,579/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 3,790,779/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 3,841,979/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 3,893,179/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 3,944,379/5,000,000; best -1.55919095776; boundary moves per proposal 1
+Randomized 8/40 satellite states after 1,000,000 evaluations without a new best; score remains -1.55919095776
+progress 3,994,107/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 4,045,307/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 4,096,507/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 4,147,707/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 4,198,907/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 4,250,107/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 4,301,307/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 4,352,507/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 4,403,707/5,000,000; best -1.55919095776; boundary moves per proposal 5
+progress 4,454,907/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 4,506,107/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 4,557,307/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 4,608,507/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 4,659,707/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 4,710,907/5,000,000; best -1.55919095776; boundary moves per proposal 3
+progress 4,762,107/5,000,000; best -1.55919095776; boundary moves per proposal 2
+progress 4,813,307/5,000,000; best -1.55919095776; boundary moves per proposal 20
+progress 4,864,507/5,000,000; best -1.55919095776; boundary moves per proposal 12
+progress 4,915,707/5,000,000; best -1.55919095776; boundary moves per proposal 8
+progress 4,966,907/5,000,000; best -1.55919095776; boundary moves per proposal 5
+Randomized 1/40 satellite states after 1,000,000 evaluations without a new best; score remains -1.55919095776
+CPU verification deferred to launcher.
+Final GPU fitness: -1.5591909577632364
+Total evaluations: 265344193
+Target: -1e+300
+Final fitness: -1.5591909577632364
+Checkpoint: results\cases\hard_boundary_checkpoint.npz
+
+Run-local best (including starting candidate): -1.55919095776
+Improved saved best this run: no

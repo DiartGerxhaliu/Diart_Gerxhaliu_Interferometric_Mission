@@ -1,0 +1,21 @@
+Started: 2026-12-01T20:26:40+01:00
+Segment: 7; case: hard; algorithm: multisat-grid
+Starting best candidate/checkpoint: -1.55919095776
+
+Multi-satellite grid search | case hard | seed 239823 | GPU NVIDIA GeForce RTX 5070 Laptop GPU | starting verified incumbent -1.55919095776
+progress 10,241/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 10,038; cache hits 203; elapsed 2.7s
+progress 20,481/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 20,031; cache hits 450; elapsed 5.4s
+progress 30,721/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 30,180; cache hits 541; elapsed 8.0s
+progress 40,961/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 39,244; cache hits 1,717; elapsed 10.7s
+progress 51,201/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 49,383; cache hits 1,818; elapsed 13.4s
+progress 61,441/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 59,623; cache hits 1,818; elapsed 16.1s
+progress 71,681/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 69,043; cache hits 2,638; elapsed 18.8s
+progress 81,921/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 78,886; cache hits 3,035; elapsed 21.5s
+progress 92,161/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 88,947; cache hits 3,214; elapsed 24.2s
+progress 99,894/100000; best -1.55919095776; walker -1.55919095776; temperature 0.005; unique scores 96,175; cache hits 3,719; elapsed 26.3s
+CPU fitness: -1.55919095776; GPU/CPU difference: 0; evaluations 100,000; unique scores 96,281; cache hits 3,719; search 26.66s; CPU verification 4.60s; total 38.65s
+Saved experiment: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\experiments\hard_multisat_grid_20261201_202640_842905_seed239823.npz
+CPU-verified incumbent at results\cases\hard_min_best.npz: -1.55919095776
+
+Run-local best (including starting candidate): -1.55919095776
+Improved saved best this run: no

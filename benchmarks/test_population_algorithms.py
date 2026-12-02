@@ -6,10 +6,13 @@ import numpy as np
 
 from benchmarks.run_optimization import (
     DUAL_ANNEAL_INITIAL_TEMPERATURE,
+    adapt_cma_restart,
     adapt_de_step_multiplier,
     adapt_genetic_step_multiplier,
+    adapt_population_restart_interval,
     dual_annealing_acceptance_mask,
     dual_annealing_temperature,
+    diversity_based_refresh_size,
     make_dual_annealing_proposals,
     make_de_offspring,
     make_hybrid_proposals,
@@ -18,9 +21,11 @@ from benchmarks.run_optimization import (
     make_restart_candidates,
     mutate_candidates,
     parent_improvement_rate,
+    population_diversity,
     random_candidates,
     rank_fitnesses,
     sample_de_indices,
+    schedule_hybrid_annealing,
     should_report_progress,
     update_de_population,
 )
@@ -377,6 +382,56 @@ class PopulationAlgorithmTests(unittest.TestCase):
             genetic_scale = adapt_genetic_step_multiplier(genetic_scale, 1.0)
         self.assertGreaterEqual(de_scale, 0.25)
         self.assertGreaterEqual(genetic_scale, 0.5)
+
+    def test_cma_restart_interval_and_sigma_follow_restart_effectiveness(self):
+        interval, sigma = adapt_cma_restart(
+            2_000, 0.2, improved_since_restart=False, minimum_interval=2_000
+        )
+        self.assertEqual(interval, 4_000)
+        self.assertAlmostEqual(sigma, 0.3)
+
+        interval, sigma = adapt_cma_restart(
+            interval, sigma, improved_since_restart=True, minimum_interval=2_000
+        )
+        self.assertEqual(interval, 3_000)
+        self.assertAlmostEqual(sigma, 0.2)
+
+        interval, sigma = adapt_cma_restart(
+            16_000, 1.0, improved_since_restart=False, minimum_interval=2_000
+        )
+        self.assertEqual((interval, sigma), (16_000, 1.0))
+
+    def test_population_restart_intervals_adapt_to_improvement_history(self):
+        self.assertEqual(adapt_population_restart_interval(100, 100, False), 200)
+        self.assertEqual(adapt_population_restart_interval(800, 100, False), 800)
+        self.assertEqual(adapt_population_restart_interval(400, 100, True), 300)
+        self.assertEqual(adapt_population_restart_interval(100, 100, True), 100)
+
+    def test_restart_replaces_more_population_after_diversity_collapse(self):
+        self.assertEqual(diversity_based_refresh_size(100, 0.2, 1.0), 75)
+        self.assertEqual(diversity_based_refresh_size(100, 0.4, 1.0), 50)
+        self.assertEqual(diversity_based_refresh_size(100, 0.8, 1.0), 25)
+
+    def test_hybrid_batches_preserve_requested_annealing_share(self):
+        credit = 0.0
+        annealing_batches = 0
+        for _ in range(10):
+            use_annealing, credit = schedule_hybrid_annealing(credit, 0.4)
+            annealing_batches += use_annealing
+        self.assertEqual(annealing_batches, 4)
+        self.assertAlmostEqual(credit, 0.0)
+
+    def test_population_diversity_is_normalized_to_search_bounds(self):
+        collapsed = np.zeros((4, self.lower.size))
+        self.assertEqual(
+            population_diversity(collapsed, self.lower, self.upper), 0.0
+        )
+
+        spread = np.tile(np.linspace(-1.0, 1.0, 4)[:, None], (1, self.lower.size))
+        self.assertAlmostEqual(
+            population_diversity(spread, self.lower, self.upper),
+            np.std(np.linspace(0.0, 1.0, 4)),
+        )
 
     def test_dual_annealing_temperature_cools_then_restarts(self):
         initial = dual_annealing_temperature(1, 100)

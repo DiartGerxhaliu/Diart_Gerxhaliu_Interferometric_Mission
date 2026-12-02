@@ -9,6 +9,8 @@ from benchmarks.cma_es import default_population_size
 from main import (
     ALGORITHMS,
     build_search_command,
+    command_budget,
+    evaluations_from_log,
     next_search_algorithm,
     validate_auto_dependencies,
 )
@@ -35,6 +37,7 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             anneal_temperature=0.005,
             checkpoint_every=25,
             resume_rng=None,
+            shared_archive=False,
         )
 
     def test_medium_auto_starts_with_de_then_cycles_to_coordinate_search(self):
@@ -145,6 +148,51 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
 
         self.assertIn("benchmarks.run_lp_grid_search", lp_command)
         self.assertIn("benchmarks.run_grid_pair_search", multisat_command)
+
+    def test_auto_budget_override_routes_to_each_algorithm_limit(self):
+        args = self.auto_args()
+        for algorithm, option in (
+            ("de", "--iterations"),
+            ("coordinate-search", "--evaluations"),
+            ("lp-grid", "--lp-limit"),
+            ("multisat-grid", "--evaluations"),
+        ):
+            command = build_search_command(
+                args, algorithm, budget_override=12_345
+            )
+            self.assertEqual(command[command.index(option) + 1], "12345")
+            self.assertEqual(command_budget(command, algorithm), 12_345)
+
+    def test_population_algorithms_can_opt_into_the_shared_archive(self):
+        args = self.auto_args()
+        args.shared_archive = True
+        command = build_search_command(args, "hybrid")
+
+        self.assertIn("--shared-archive", command)
+        self.assertTrue(
+            command[command.index("--shared-archive") + 1].endswith(
+                "medium_shared_elite_archive.npz"
+            )
+        )
+
+    def test_scheduler_uses_actual_grid_call_counts_and_coordinate_progress(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "segment.log"
+            path.write_text(
+                "LP grid search hard: LP calls 9,566; stop no_improvement\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(evaluations_from_log(path, "lp-grid", 50_000), 9_566)
+
+            path.write_text(
+                "progress 2,048/5,000,000; best -1\n"
+                "progress 4,096/5,000,000; best -1\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                evaluations_from_log(path, "coordinate-search", 5_000_000),
+                4_096,
+            )
 
     def test_lp_grid_is_explicit_and_uses_its_lp_budget(self):
         args = self.auto_args()

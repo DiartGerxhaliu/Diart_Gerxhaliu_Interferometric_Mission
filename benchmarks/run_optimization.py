@@ -33,6 +33,7 @@ from benchmarks.cma_es import (
     default_population_size,
     reflect_to_unit_box,
 )
+from benchmarks.shared_elite_archive import update_shared_archive
 from src.evaluation.cases import CASE_ORDER, get_case
 from src.evaluation.constraints import (
     enforce_observation_bounds,
@@ -133,6 +134,18 @@ class SearchState:
     heuristic_scale: float = 1.0
     heuristic_guidance: tuple | None = None
     step_multiplier: float = 1.0
+    hybrid_anneal_credit: float = 0.0
+    cma_restart_interval: int = 0
+    cma_restart_reference: float = np.inf
+    cma_restart_sigma: float = 0.2
+    improvement_count: int = 0
+    total_best_improvement: float = 0.0
+    successful_cma_restarts: int = 0
+    initial_population_diversity: float = 0.0
+    population_restart_interval: int = 0
+    population_restart_reference: float = np.inf
+    population_restart_count: int = 0
+    successful_population_restarts: int = 0
 
 
 class Evaluator:
@@ -261,6 +274,12 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help="continue the random stream recorded in a search checkpoint",
+    )
+    parser.add_argument(
+        "--shared-archive",
+        type=Path,
+        default=None,
+        help="read and update a bounded, diverse archive shared across runs",
     )
     parser.add_argument(
         "--save-rng-checkpoint",
@@ -827,6 +846,68 @@ def adapt_genetic_step_multiplier(
     return min(2.0, step_multiplier * boost)
 
 
+def adapt_cma_restart(
+    interval: int,
+    sigma: float,
+    *,
+    improved_since_restart: bool,
+    minimum_interval: int,
+) -> tuple[int, float]:
+    """Lengthen ineffective CMA runs; contract and cool after a productive run."""
+    maximum_interval = minimum_interval * 8
+    if improved_since_restart:
+        return (
+            max(minimum_interval, int(interval * 0.75)),
+            max(0.2, sigma / 1.5),
+        )
+    return min(maximum_interval, interval * 2), min(1.0, sigma * 1.5)
+
+
+def adapt_population_restart_interval(interval, minimum_interval, improved):
+    if interval < minimum_interval or minimum_interval < 1:
+        raise ValueError("Restart interval must be at least one configured interval.")
+    if improved:
+        return max(minimum_interval, int(interval * 0.75))
+    return min(minimum_interval * 8, interval * 2)
+
+
+def schedule_hybrid_annealing(credit: float, fraction: float) -> tuple[bool, float]:
+    """Allocate whole evaluation batches to annealing at its requested share."""
+    if (
+        not np.isfinite(credit)
+        or not 0 <= credit < 1
+        or not np.isfinite(fraction)
+        or not 0 <= fraction <= 1
+    ):
+        raise ValueError(
+            "Credit must be in [0, 1) and fraction must be in [0, 1]."
+        )
+    credit += fraction
+    use_annealing = credit >= 1.0
+    return use_annealing, credit - 1.0 if use_annealing else credit
+
+
+def population_diversity(population, lower, upper) -> float:
+    """Mean normalized per-coordinate standard deviation in the population."""
+    population = np.asarray(population, dtype=np.float64)
+    lower = np.asarray(lower, dtype=np.float64)
+    upper = np.asarray(upper, dtype=np.float64)
+    if population.ndim != 2 or population.shape[1:] != lower.shape or lower.shape != upper.shape:
+        raise ValueError("Population and bounds must have compatible shapes.")
+    if np.any(upper <= lower):
+        raise ValueError("Upper bounds must exceed lower bounds.")
+    normalized = (population - lower) / (upper - lower)
+    return float(np.mean(np.std(normalized, axis=0)))
+
+
+def diversity_based_refresh_size(population_size, diversity, initial_diversity):
+    if population_size < 1 or diversity < 0 or initial_diversity < 0:
+        raise ValueError("Population size and diversity values must be non-negative.")
+    ratio = diversity / initial_diversity if initial_diversity > 0 else 0.0
+    fraction = 0.75 if ratio <= 0.25 else 0.5 if ratio <= 0.5 else 0.25
+    return min(population_size, max(1, int(np.ceil(population_size * fraction))))
+
+
 def dual_annealing_temperature(
     generation: int,
     restart_after: int,
@@ -998,6 +1079,8 @@ def record_best(
 ) -> bool:
     if candidate_fitness >= state.best_fitness:
         return False
+    state.total_best_improvement += state.best_fitness - float(candidate_fitness)
+    state.improvement_count += 1
     state.best_x = candidate_x.copy()
     state.best_fitness = float(candidate_fitness)
     state.best_found_at = state.scored
@@ -1120,6 +1203,55 @@ def main() -> None:
 
         cma_strategy = None
         archive_candidates = None
+        archive_sources = []
+        if args.shared_archive is not None and args.shared_archive.is_file():
+            archive_sources.append(
+                load_diverse_archive(
+                    args.shared_archive,
+                    case_id,
+                    n_sat,
+                    search_lower,
+                    search_upper,
+                )
+            )
+        legacy_archive_path = (
+            Path("results/cases") / f"{case_id}_diverse_archive.npz"
+        )
+        if (
+            args.algorithm in ("de", "genetic")
+            and legacy_archive_path.is_file()
+        ):
+            archive_sources.append(
+                load_diverse_archive(
+                    legacy_archive_path,
+                    case_id,
+                    n_sat,
+                    search_lower,
+                    search_upper,
+                )
+            )
+        archive_evaluations = 0
+        archive_fitness = archive_secondary = None
+        if archive_sources:
+            archive_candidates = np.unique(
+                np.concatenate(archive_sources, axis=0), axis=0
+            )
+            archive_fitness, archive_observations = evaluator.score(
+                archive_candidates, return_observation_scores=True
+            )
+            archive_secondary = archive_observations.sum(axis=1)
+            archive_order = rank_fitnesses(
+                archive_fitness, rng, archive_secondary
+            )
+            archive_candidates = archive_candidates[archive_order]
+            archive_fitness = archive_fitness[archive_order]
+            archive_secondary = archive_secondary[archive_order]
+            archive_evaluations = len(archive_candidates)
+            print(
+                f"Loaded and re-evaluated {len(archive_candidates)} diverse "
+                f"archive members.",
+                flush=True,
+            )
         if args.algorithm == "hybrid":
             cma_strategy = CMAES(
                 evaluator.normalize(seed_x), args.population_size
@@ -1140,26 +1272,6 @@ def main() -> None:
             population = random_candidates(
                 args.population_size, search_lower, search_upper, n_sat, args.velocity_bound, rng
             )
-            archive_path = Path("results/cases") / f"{case_id}_diverse_archive.npz"
-            archive_candidates = None
-            if args.algorithm in ("de", "genetic") and archive_path.is_file():
-                archive_candidates = load_diverse_archive(
-                    archive_path, case_id, n_sat, search_lower, search_upper
-                )
-                archive_fitness, archive_observations = evaluator.score(
-                    archive_candidates, return_observation_scores=True
-                )
-                archive_secondary = archive_observations.sum(axis=1)
-                archive_order = rank_fitnesses(archive_fitness, rng, archive_secondary)
-                archive_candidates = archive_candidates[archive_order]
-                archive_fitness = archive_fitness[archive_order]
-                archive_secondary = archive_secondary[archive_order]
-                print(
-                    f"Loaded and re-evaluated {len(archive_candidates)} diverse "
-                    f"archive members: {archive_path}",
-                    flush=True,
-                )
-
             if archive_candidates is None:
                 warm_count = max(1, args.population_size // 3)
                 population[:warm_count] = mutate_candidates(
@@ -1222,15 +1334,29 @@ def main() -> None:
             population = canonicalize_candidates(population, n_sat)
             pop_fitness, pop_obs = evaluator.score(population, return_observation_scores=True)
             pop_secondary = pop_obs.sum(axis=1)
+        if args.algorithm == "hybrid" and archive_candidates is not None:
+            archive_count = min(
+                len(archive_candidates),
+                max(1, args.population_size // 20),
+                args.population_size,
+            )
+            population[-archive_count:] = archive_candidates[:archive_count]
+            pop_fitness[-archive_count:] = archive_fitness[:archive_count]
+            pop_secondary[-archive_count:] = archive_secondary[:archive_count]
 
         state = SearchState(
             best_x=seed_x,
             best_fitness=seed_fitness,
             initial_fitness=seed_fitness,
             best_found_at=0,
-            scored=len(population) + 1 + (
-                len(archive_candidates) if archive_candidates is not None else 0
+            scored=len(population) + 1 + archive_evaluations,
+            cma_restart_interval=args.restart_after * args.population_size,
+            cma_restart_reference=seed_fitness,
+            initial_population_diversity=population_diversity(
+                population, search_lower, search_upper
             ),
+            population_restart_interval=args.restart_after,
+            population_restart_reference=seed_fitness,
         )
 
         best_init_idx = int(np.argmin(pop_fitness))
@@ -1286,29 +1412,39 @@ def main() -> None:
                 current_temperature = dual_annealing_temperature(
                     generation, args.restart_after
                 )
-                cma_directions = cma_strategy.ask(rng, batch_size)
-                cma_children = evaluator.denormalize(
-                    reflect_to_unit_box(
-                        cma_strategy.mean
-                        + cma_strategy.sigma * cma_directions
+                annealing_fraction = 0.35 + 0.4 * min(
+                    1.0, current_temperature / DUAL_ANNEAL_INITIAL_TEMPERATURE
+                )
+                annealing_generation, state.hybrid_anneal_credit = (
+                    schedule_hybrid_annealing(
+                        state.hybrid_anneal_credit,
+                        annealing_fraction,
                     )
                 )
-                children = make_hybrid_proposals(
-                    cma_children,
-                    search_lower,
-                    search_upper,
-                    n_sat,
-                    mutation_map,
-                    rng,
-                    current_temperature,
-                )
+                if annealing_generation:
+                    children = make_dual_annealing_proposals(
+                        population[target_indices],
+                        search_lower,
+                        search_upper,
+                        n_sat,
+                        mutation_map,
+                        rng,
+                        current_temperature,
+                    )
+                    effective_cma_directions = None
+                else:
+                    cma_directions = cma_strategy.ask(rng, batch_size)
+                    children = evaluator.denormalize(
+                        reflect_to_unit_box(
+                            cma_strategy.mean
+                            + cma_strategy.sigma * cma_directions
+                        )
+                    )
+                    effective_cma_directions = cma_directions
                 child_fitness, child_obs = evaluator.score(
                     children, canonicalize=False, chunk_size=args.batch_size, return_observation_scores=True
                 )
                 child_secondary = child_obs.sum(axis=1)
-                effective_cma_directions = (
-                    evaluator.normalize(children) - cma_strategy.mean
-                ) / cma_strategy.sigma
                 parent_fitness = pop_fitness[target_indices]
                 parent_secondary = pop_secondary[target_indices]
             elif args.algorithm == "heuristic":
@@ -1385,6 +1521,12 @@ def main() -> None:
                     )
                 elif args.algorithm == "genetic":
                     state.step_multiplier = max(0.5, state.step_multiplier * 0.85)
+                elif args.algorithm == "hybrid":
+                    minimum_interval = args.restart_after * args.population_size
+                    state.cma_restart_interval = max(
+                        minimum_interval,
+                        int(state.cma_restart_interval * 0.75),
+                    )
             else:
                 state.stagnant_generations += 1
                 state.stagnant_evaluations += batch_size
@@ -1442,7 +1584,11 @@ def main() -> None:
                     pinned_x=state.best_x,
                     pinned_fitness=state.best_fitness,
                 )
-            if args.algorithm == "hybrid" and batch_size == args.population_size:
+            if (
+                args.algorithm == "hybrid"
+                and batch_size == args.population_size
+                and effective_cma_directions is not None
+            ):
                 cma_strategy.tell(
                     effective_cma_directions,
                     child_fitness,
@@ -1471,19 +1617,52 @@ def main() -> None:
                 elif (
                     args.algorithm == "hybrid"
                     and state.stagnant_evaluations
-                    >= args.restart_after * args.population_size
+                    >= state.cma_restart_interval
                 ):
-                    sigmas = (0.2, 0.5, 1.0)
-                    sigma = sigmas[state.cma_restart_count % len(sigmas)]
-                    cma_strategy.restart(evaluator.normalize(state.best_x), sigma)
+                    improved_since_restart = (
+                        state.best_fitness < state.cma_restart_reference
+                    )
+                    if improved_since_restart:
+                        state.successful_cma_restarts += 1
+                    minimum_interval = args.restart_after * args.population_size
+                    state.cma_restart_interval, state.cma_restart_sigma = (
+                        adapt_cma_restart(
+                            state.cma_restart_interval,
+                            state.cma_restart_sigma,
+                            improved_since_restart=improved_since_restart,
+                            minimum_interval=minimum_interval,
+                        )
+                    )
+                    cma_strategy.restart(
+                        evaluator.normalize(state.best_x),
+                        state.cma_restart_sigma,
+                    )
                     state.cma_restart_count += 1
+                    state.cma_restart_reference = state.best_fitness
                     state.stagnant_evaluations = 0
                     print(
-                        f"Hybrid CMA restart {state.cma_restart_count}; sigma {sigma:.3g}",
+                        f"Hybrid CMA restart {state.cma_restart_count}; "
+                        f"next interval {state.cma_restart_interval:,} evaluations; "
+                        f"sigma {state.cma_restart_sigma:.3g}; "
+                        f"productive {'yes' if improved_since_restart else 'no'}",
                         flush=True,
                     )
-                elif args.algorithm not in ("heuristic", "hybrid") and state.stagnant_generations >= args.restart_after:
-                    refresh_n = min(max(1, args.population_size // 2), args.iterations - state.scored)
+                elif (
+                    args.algorithm not in ("heuristic", "hybrid")
+                    and state.stagnant_generations
+                    >= state.population_restart_interval
+                ):
+                    diversity = population_diversity(
+                        population, search_lower, search_upper
+                    )
+                    refresh_n = min(
+                        diversity_based_refresh_size(
+                            args.population_size,
+                            diversity,
+                            state.initial_population_diversity,
+                        ),
+                        args.iterations - state.scored,
+                    )
                     refreshed, local_n = make_restart_candidates(
                         refresh_n,
                         state.best_x,
@@ -1522,11 +1701,36 @@ def main() -> None:
                                 pop_fitness[-explorer_n:] = ref_fitness[local_n : local_n + explorer_n]
                                 pop_secondary[-explorer_n:] = ref_secondary[local_n : local_n + explorer_n]
 
+                    best_before_restart = state.best_fitness
                     best_ref_idx = int(rank_fitnesses(ref_fitness, rng, ref_secondary)[0])
                     record_best(state, refreshed[best_ref_idx], float(ref_fitness[best_ref_idx]), case_id, args)
+                    restart_productive = state.best_fitness < best_before_restart
+                    improved_since_restart = (
+                        state.best_fitness < state.population_restart_reference
+                    )
+                    if improved_since_restart:
+                        state.successful_population_restarts += 1
+                    state.population_restart_interval = (
+                        adapt_population_restart_interval(
+                            state.population_restart_interval,
+                            args.restart_after,
+                            improved_since_restart,
+                        )
+                    )
+                    state.population_restart_reference = state.best_fitness
+                    state.population_restart_count += 1
                     state.stagnant_generations = 0
                     if args.algorithm in ("de", "genetic"):
                         state.step_multiplier = 1.0
+                    print(
+                        f"Population recovery {state.population_restart_count}; "
+                        f"replaced {refresh_n}/{args.population_size}; "
+                        f"diversity ratio "
+                        f"{diversity / max(state.initial_population_diversity, 1e-12):.3f}; "
+                        f"next interval {state.population_restart_interval} generations; "
+                        f"productive {'yes' if restart_productive else 'no'}",
+                        flush=True,
+                    )
 
             if should_report_progress(
                 args.algorithm,
@@ -1547,15 +1751,24 @@ def main() -> None:
                 elif args.algorithm == "hybrid":
                     detail = (
                         f"sigma {cma_strategy.sigma:.4g}; "
-                        f"temperature {current_temperature:.4g}"
+                        f"temperature {current_temperature:.4g}; "
+                        f"operator {'annealing' if annealing_generation else 'CMA'}"
                     )
                 else:
                     detail = f"mutation scale {state.step_multiplier:.3f}"
+                diversity = population_diversity(
+                    population, search_lower, search_upper
+                )
                 print(
                     f"progress {state.scored}/{args.iterations}; "
                     f"best fitness {state.best_fitness:.12g}; "
                     f"population best {pop_best:.12g}; "
-                    f"{detail}",
+                    f"{detail}; diversity {diversity:.5f}; "
+                    f"stagnant evals {state.stagnant_evaluations:,}; "
+                    f"best improvements {state.improvement_count}; "
+                    f"population recoveries {state.population_restart_count}; "
+                    f"elapsed/eval "
+                    f"{(time.perf_counter() - started) / max(1, state.scored):.6g}s",
                     flush=True,
                 )
 
@@ -1590,6 +1803,34 @@ def main() -> None:
     if obs_values is not None:
         save_metadata["observation_scores"] = obs_values
     save_candidate_progress(case_id, state.best_x, cpu_fitness, algorithm=args.algorithm, **save_metadata)
+    if args.shared_archive is not None:
+        archive_order = np.lexsort((-pop_secondary, pop_fitness))
+        archive_count = min(len(archive_order), 64)
+        selected = archive_order[:archive_count]
+        archive_x = np.concatenate(
+            (population[selected], state.best_x[None, :]), axis=0
+        )
+        archive_x = canonicalize_candidates(archive_x, n_sat)
+        archive_fitness = np.concatenate(
+            (pop_fitness[selected], [state.best_fitness])
+        )
+        archive_secondary = np.concatenate(
+            (pop_secondary[selected], [0.0])
+        )
+        archive_x, archive_fitness, _ = update_shared_archive(
+            args.shared_archive,
+            case_id,
+            archive_x,
+            archive_fitness,
+            archive_secondary,
+            search_lower,
+            search_upper,
+        )
+        print(
+            f"Updated shared archive with {len(archive_fitness)} diverse members: "
+            f"{args.shared_archive}",
+            flush=True,
+        )
 
     if difference is not None and obs_values is not None:
         print("CPU verification difference:", difference)
@@ -1598,6 +1839,16 @@ def main() -> None:
         print("Final GPU fitness:", cpu_fitness)
     print("Evaluations:", state.scored)
     print("Elapsed seconds:", round(time.perf_counter() - started, 2))
+    print(
+        f"Best improvements: {state.improvement_count}; "
+        f"total improvement: {state.total_best_improvement:.12g}; "
+        f"CMA restarts: {state.cma_restart_count}; "
+        f"productive CMA restarts: {state.successful_cma_restarts}; "
+        f"population recoveries: {state.population_restart_count}; "
+        f"productive population recoveries: "
+        f"{state.successful_population_restarts}",
+        flush=True,
+    )
     print("Saved best:", best_path)
     print("Final fitness:", cpu_fitness)
 

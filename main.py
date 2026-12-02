@@ -2,14 +2,22 @@
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 
+from benchmarks.adaptive_scheduler import (
+    load_state as load_auto_budget_state,
+    record_segment as record_auto_segment,
+    recommended_budget as recommended_auto_budget,
+    save_state as save_auto_budget_state,
+)
 from benchmarks.build_submission import VERIFY_SUBMISSION, submission_record
 from benchmarks.cma_es import default_population_size
 from src.evaluation.cases import get_case
@@ -93,6 +101,16 @@ def parse_args():
             "evaluation or LP-call limit per segment (overrides the algorithm's "
             "default; auto applies this limit to each algorithm segment)"
         ),
+    )
+    parser.add_argument(
+        "--fixed-auto-budgets",
+        action="store_true",
+        help="keep the default per-algorithm budgets unchanged in auto mode",
+    )
+    parser.add_argument(
+        "--shared-archive",
+        action="store_true",
+        help="share a diverse candidate archive across population-search segments",
     )
     parser.add_argument("--lp-limit", type=int, default=50_000)
     parser.add_argument("--lp-improvements", type=int, default=1)
@@ -187,7 +205,9 @@ def validate_auto_dependencies(args):
         )
 
 
-def build_search_command(args, algorithm=None, segment_number=1):
+def build_search_command(
+    args, algorithm=None, segment_number=1, budget_override=None
+):
     selected_algorithm = algorithm or (
         DEFAULT_ALGORITHMS[args.case]
         if args.algorithm == "auto"
@@ -236,6 +256,10 @@ def build_search_command(args, algorithm=None, segment_number=1):
         )
     if args.iterations is not None:
         budget = args.iterations
+    if budget_override is not None:
+        if budget_override <= 0:
+            raise ValueError("budget override must be positive.")
+        budget = budget_override
     if args.batch_size <= 0:
         raise ValueError("batch-size must be positive.")
     population_size = args.population_size
@@ -373,8 +397,42 @@ def build_search_command(args, algorithm=None, segment_number=1):
             if args.rng_jump < 0:
                 raise ValueError("rng-jump must be non-negative.")
             command.extend(["--rng-jump", str(args.rng_jump)])
+        if getattr(args, "shared_archive", False):
+            command.extend(
+                [
+                    "--shared-archive",
+                    str(
+                        CASE_RESULTS_DIR
+                        / f"{args.case}_shared_elite_archive.npz"
+                    ),
+                ]
+            )
 
     return command
+
+
+def command_budget(command, algorithm):
+    option = {
+        "coordinate-search": "--evaluations",
+        "lp-grid": "--lp-limit",
+        "multisat-grid": "--evaluations",
+    }.get(algorithm, "--iterations")
+    return int(command[command.index(option) + 1])
+
+
+def evaluations_from_log(log_path, algorithm, fallback):
+    text = log_path.read_text(encoding="utf-8", errors="replace")
+    if algorithm == "lp-grid":
+        matches = re.findall(r"LP calls ([0-9,]+)", text)
+    elif algorithm == "multisat-grid":
+        matches = re.findall(r"evaluations ([0-9,]+)", text)
+    elif algorithm == "coordinate-search":
+        matches = re.findall(r"progress ([0-9,]+)/[0-9,]+", text)
+    else:
+        matches = re.findall(r"^Evaluations: ([0-9,]+)$", text, re.MULTILINE)
+    if not matches:
+        return fallback
+    return max(int(value.replace(",", "")) for value in matches)
 
 
 def run_search_and_log(command, case_id, algorithm, segment_number):
@@ -406,6 +464,7 @@ def run_search_and_log(command, case_id, algorithm, segment_number):
             errors="replace",
             bufsize=1,
         )
+        process_started = time.perf_counter()
         if process.stdout is None:
             raise RuntimeError("Could not capture optimizer output.")
         try:
@@ -440,15 +499,29 @@ def run_search_and_log(command, case_id, algorithm, segment_number):
         with np.load(best_path, allow_pickle=False) as saved:
             run_best = float(saved["fitness"])
         improved = run_best < starting_best
+        elapsed_seconds = time.perf_counter() - process_started
+        evaluations = evaluations_from_log(
+            log_path, algorithm, command_budget(command, algorithm)
+        )
         summary = (
             f"\nRun-local best (including starting candidate): {run_best:.12g}\n"
             f"Improved saved best this run: {'yes' if improved else 'no'}\n"
+            f"Segment evaluations/calls: {evaluations:,}; "
+            f"elapsed: {elapsed_seconds:.2f}s; "
+            f"seconds/evaluation: "
+            f"{elapsed_seconds / max(1, evaluations):.6g}\n"
         )
         print(summary, end="", flush=True)
         log.write(summary)
 
     print(f"Full run log saved to: {log_path}", flush=True)
-    return improved
+    return {
+        "improved": improved,
+        "score_before": starting_best,
+        "score_after": run_best,
+        "evaluations": evaluations,
+        "elapsed_seconds": elapsed_seconds,
+    }
 
 
 def write_submission_if_better(case_id):
@@ -547,6 +620,21 @@ def main():
         if args.algorithm == "auto"
         else args.algorithm
     )
+    adaptive_budgets = (
+        args.algorithm == "auto"
+        and args.iterations is None
+        and not args.fixed_auto_budgets
+    )
+    auto_budget_state = None
+    base_budgets = {}
+    budget_state_path = CASE_RESULTS_DIR / f"{args.case}_auto_budget_state.json"
+    if adaptive_budgets:
+        for algorithm in SEARCH_CYCLES[args.case]:
+            base_command = build_search_command(args, algorithm, segment_number=1)
+            base_budgets[algorithm] = command_budget(base_command, algorithm)
+        auto_budget_state = load_auto_budget_state(
+            budget_state_path, args.case, LOG_DIR, base_budgets
+        )
     print(
         f"Running {active_algorithm} for {args.case}"
         f"{' once' if args.algorithm == 'lp-grid' else ' continuously'}"
@@ -557,16 +645,57 @@ def main():
     try:
         while True:
             segment_number += 1
+            budget_override = None
+            if adaptive_budgets:
+                budget_override = recommended_auto_budget(
+                    auto_budget_state,
+                    active_algorithm,
+                    base_budgets[active_algorithm],
+                )
             command = build_search_command(
-                args, active_algorithm, segment_number=segment_number
+                args,
+                active_algorithm,
+                segment_number=segment_number,
+                budget_override=budget_override,
             )
+            if adaptive_budgets:
+                print(
+                    f"Adaptive segment budget: {budget_override:,} "
+                    f"(default {base_budgets[active_algorithm]:,}).",
+                    flush=True,
+                )
             print(
                 f"\nStarting segment {segment_number} with {active_algorithm}.",
                 flush=True,
             )
-            run_search_and_log(
+            segment_result = run_search_and_log(
                 command, args.case, active_algorithm, segment_number
             )
+            if adaptive_budgets:
+                run_metrics = record_auto_segment(
+                    auto_budget_state,
+                    active_algorithm,
+                    base_budget=base_budgets[active_algorithm],
+                    budget=budget_override,
+                    improved=segment_result["improved"],
+                    score_before=segment_result["score_before"],
+                    score_after=segment_result["score_after"],
+                    evaluations=segment_result["evaluations"],
+                    elapsed_seconds=segment_result["elapsed_seconds"],
+                )
+                save_auto_budget_state(budget_state_path, auto_budget_state)
+                throughput = (
+                    run_metrics["evaluations"]
+                    / max(run_metrics["elapsed_seconds"], 1e-12)
+                )
+                print(
+                    f"Next {active_algorithm} budget: "
+                    f"{run_metrics['next_budget']:,}; stagnant segments: "
+                    f"{run_metrics['consecutive_stagnant']}; "
+                    f"score gain: {run_metrics['score_gain']:.6g}; "
+                    f"throughput: {throughput:.2f} evaluations/s.",
+                    flush=True,
+                )
             write_submission_if_better(args.case)
             if args.algorithm == "lp-grid":
                 break

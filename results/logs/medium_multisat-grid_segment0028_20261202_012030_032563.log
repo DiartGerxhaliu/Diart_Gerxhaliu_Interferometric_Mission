@@ -1,0 +1,19 @@
+Started: 2026-12-02T01:20:30+01:00
+Segment: 28; case: medium; algorithm: multisat-grid
+Starting best candidate/checkpoint: -1.91017251636
+
+Multi-satellite grid search | case medium | seed 239844 | GPU NVIDIA GeForce RTX 5070 Laptop GPU | starting verified incumbent -1.91017251636
+progress 12,289/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 11,481; cache hits 808; elapsed 2.6s
+progress 27,649/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 24,330; cache hits 3,319; elapsed 5.2s
+progress 41,985/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 35,147; cache hits 6,838; elapsed 7.8s
+progress 58,369/100000; best -1.91017251636; walker -1.90303390839; temperature 0.005; unique scores 47,934; cache hits 10,435; elapsed 10.4s
+progress 70,657/100000; best -1.91017251636; walker -1.90541344438; temperature 0.005; unique scores 59,759; cache hits 10,898; elapsed 12.9s
+progress 83,969/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 72,915; cache hits 11,054; elapsed 15.7s
+progress 98,305/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 86,414; cache hits 11,891; elapsed 18.6s
+progress 99,999/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 88,104; cache hits 11,895; elapsed 19.4s
+CPU fitness: -1.91017251636; GPU/CPU difference: 2.22e-16; evaluations 100,000; unique scores 88,105; cache hits 11,895; search 19.41s; CPU verification 4.59s; total 31.61s
+Saved experiment: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\experiments\medium_multisat_grid_20261202_012030_032563_seed239844.npz
+CPU-verified incumbent at results\cases\medium_min_best.npz: -1.91017251636
+
+Run-local best (including starting candidate): -1.91017251636
+Improved saved best this run: no

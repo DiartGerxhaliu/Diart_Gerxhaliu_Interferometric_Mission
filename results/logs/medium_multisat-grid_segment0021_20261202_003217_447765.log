@@ -1,0 +1,18 @@
+Started: 2026-12-02T00:32:17+01:00
+Segment: 21; case: medium; algorithm: multisat-grid
+Starting best candidate/checkpoint: -1.91017251636
+
+Multi-satellite grid search | case medium | seed 239837 | GPU NVIDIA GeForce RTX 5070 Laptop GPU | starting verified incumbent -1.91017251636
+progress 12,289/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 11,191; cache hits 1,098; elapsed 2.4s
+progress 29,697/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 27,105; cache hits 2,592; elapsed 5.2s
+progress 44,033/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 39,453; cache hits 4,580; elapsed 7.8s
+progress 58,369/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 52,546; cache hits 5,823; elapsed 10.5s
+progress 71,681/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 63,782; cache hits 7,899; elapsed 13.1s
+progress 84,993/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 73,356; cache hits 11,637; elapsed 15.6s
+progress 100,000/100000; best -1.91017251636; walker -1.91017251636; temperature 0.005; unique scores 84,250; cache hits 15,750; elapsed 18.8s
+CPU fitness: -1.91017251636; GPU/CPU difference: 2.22e-16; evaluations 100,000; unique scores 84,250; cache hits 15,750; search 18.85s; CPU verification 4.50s; total 29.27s
+Saved experiment: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\experiments\medium_multisat_grid_20261202_003217_447765_seed239837.npz
+CPU-verified incumbent at results\cases\medium_min_best.npz: -1.91017251636
+
+Run-local best (including starting candidate): -1.91017251636
+Improved saved best this run: no

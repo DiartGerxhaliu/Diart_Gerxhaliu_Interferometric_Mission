@@ -2,15 +2,15 @@
 
 A CUDA-accelerated Python search system for ESA's SpOC-3 Interferometric Mission challenge. The project optimizes independent satellite formations for three official cases, verifies candidates against the supplied Heyoka CPU evaluators, and writes ESA submission JSON files.
 
-> **Current status:** the latest saved hard candidate is `-1.5532421177870315`, verified against the official Heyoka CPU evaluator after LP-guided grid search. Medium remains at `-1.904223676383105`.
+> **Current status:** the saved hard candidate is `-1.5591909577632364` and medium is `-1.9101725163593102`. Run the official verifier before submission.
 
 ## Cases
 
 | Case | ESA problem | Orbit | Satellites | Grid | Saved fitness |
 |---|---|---|---:|---:|---:|
 | Easy | `tiny-observatory-in-dro` | DRO | 5 | 11³ | `-0.142857142857` |
-| Medium | `large-observatory-in-dro` | DRO | 40 | 21³ | `-1.904223676383105` |
-| Hard | `large-observatory-in-halo` | HALO | 40 | 21³ | `-1.5532421177870315` |
+| Medium | `large-observatory-in-dro` | DRO | 40 | 21³ | `-1.9101725163593102` |
+| Hard | `large-observatory-in-halo` | HALO | 40 | 21³ | `-1.5591909577632364` |
 
 Fitness values come from the repository's candidate archives and ESA reference evaluators. Treat them as the current search incumbent, not a benchmark leaderboard.
 
@@ -51,7 +51,7 @@ Each candidate is a flat float64 vector containing six blocks:
 |---|---|
 | `de` | Whole-satellite differential evolution with elite p-best guidance; archived basins seed both initialization and stagnation refreshes. |
 | `genetic` | Rank selection with satellite crossover, archive-seeded basin neighborhoods at initialization and refreshes, and broader mutations. |
-| `hybrid` | One GPU-batched search combining full-covariance CMA-ES proposals with heavy-tailed annealing visits and temperature-based population acceptance. |
+| `hybrid` | Shares a population between full CMA-ES batches and heavy-tailed annealing batches; only unmodified CMA samples update covariance. |
 | `heuristic` | Coverage-guided mutations using the weakest observation and satellite-specific grid guidance. |
 | `lp-grid` | Coverage-ranked grid best response; a GLOP linear program finds feasible states for target cells. |
 | `coordinate-search` | Directly explores grid-boundary transitions and selected-satellite changes. |
@@ -60,7 +60,13 @@ Each candidate is a flat float64 vector containing six blocks:
 
 The official score is discrete. All population methods additionally rank by the sum of observation scores when the weakest-observation fitness ties, but this secondary score never replaces CPU fitness in saved candidates.
 
-`hybrid` is one search, not alternating standalone algorithms: CMA-ES generates covariance-guided candidates, annealing applies heavy-tailed block visits to a subset, and temperature-based acceptance updates the shared population. The resulting candidates also train CMA-ES's covariance.
+`hybrid` remains one search with a shared population. An evaluation-credit schedule allocates whole batches to CMA-ES or dual annealing at the existing temperature-dependent annealing share. CMA covariance is updated only from CMA-generated candidates, preventing annealed visits from corrupting its direction/fitness feedback. The operators still compete through the same population and objective. Ineffective CMA restarts increase their wait interval (up to eight times the configured interval) and exploration scale; productive restarts shorten the interval and reduce the scale.
+
+DE and genetic search report normalized population diversity and expand the
+recovery fraction when spread collapses. Unproductive recoveries wait longer
+before repeating; progress shortens that interval. Recovery replaces only part
+of the population and keeps the incumbent pinned, so it does not discard the
+current population or global best.
 
 `lp-grid` runs one search segment when selected directly; in `auto`, it runs
 once per cycle before moving to the next algorithm. Both grid algorithms are
@@ -99,6 +105,7 @@ Select an algorithm explicitly:
 & $python -u main.py --hard --algorithm coordinate-search
 & $python -u main.py --hard --algorithm hybrid
 & $python -u main.py --hard --algorithm heuristic
+& $python -u main.py --hard --shared-archive
 & $python -u main.py --medium --algorithm multisat-grid --iterations 100000
 & $python -u main.py --hard --algorithm lp-grid --lp-limit 50000 --lp-improvements 1
 ```
@@ -171,26 +178,36 @@ Use a fresh seed and a separate checkpoint path for each independent experiment.
 
 ## Search budgets and behavior
 
-The default budgets are implemented in [`main.py`](main.py):
+The base budgets are implemented in [`main.py`](main.py):
 
-- `auto`: 5 million evaluations per standard algorithm segment; LP-grid uses
-  50,000 LP calls and multisat-grid uses 100,000 evaluations by default.
+- `auto`: standard methods start at 5 million evaluations; LP-grid starts at
+  50,000 solver calls and multisat-grid at 100,000 evaluations. Auto adapts each
+  algorithm's next block from completed results: a non-improving segment halves
+  its next budget, while an improvement raises it by 50% (at least back to base).
+  Budgets are bounded between 10% and 2x base. On first use, the controller
+  bootstraps from up to four recent completed logs and persists metrics in
+  `results/cases/<case>_auto_budget_state.json`.
 - Explicit coordinate search: 10 million evaluations unless `--iterations` is supplied.
 - Multisat-grid: 100,000 evaluations unless `--iterations` is supplied.
 - LP-grid: 50,000 LP calls unless `--lp-limit` or `--iterations` is supplied.
 
-`--iterations` overrides the segment budget for every algorithm; for LP-grid,
-it counts LP solver calls rather than candidate fitness evaluations.
+`--iterations` overrides the segment budget for every algorithm and disables
+auto adaptation; for LP-grid, it counts LP solver calls rather than candidate
+fitness evaluations. Use `--fixed-auto-budgets` to keep auto at its base limits.
 - Explicit hard DE: 10 million evaluations unless `--iterations` is supplied.
 - Other explicit population searches: 2 million evaluations unless `--iterations` is supplied.
 
-Hybrid CMA progress is printed about every 5,000 evaluations; this changes
-terminal update frequency only, not the search budget or population.
+Hybrid progress reports operator, diversity, stagnation, improvement count,
+throughput, and CMA restart effectiveness about every 5,000 evaluations.
+Auto logs also record score gain, completed evaluations/calls, elapsed time,
+and seconds per evaluation.
 
 Useful `main.py` options:
 
 ```text
 --iterations N       Override the per-segment budget
+--fixed-auto-budgets Keep auto at the default segment budgets
+--shared-archive     Share diverse elites across population-search segments
 --batch-size N       GPU batch size
 --population-size N  Population size
 --seed N             Base seed or fixed population seed
@@ -207,11 +224,19 @@ Useful `main.py` options:
 
 `--target-score` is not a termination flag. Once the target is reached, it removes the score cutoff and the continuous run continues.
 
+`--shared-archive` opts population algorithms into a separate per-case elite
+archive. It merges up to 64 current population candidates per segment, retains
+at most 12 quality-ranked but distinct basins, and inserts only a small subset
+into later populations; it does not replace an algorithm's population. It is
+disabled by default and does not change the official best candidate.
+
 ## Practical experiment strategy
 
-The saved values show repeated hard/medium searches, but many log segments finish without improvement:
+Historical hard/medium logs show that several methods plateau for repeated
+full blocks. Auto therefore reduces the next block for a method that does not
+improve and restores or expands the budget after a productive segment. Use
+`--fixed-auto-budgets` for controlled baseline runs.
 
-- Keep hard DE or genetic runs long enough to test an entire population basin.
 - Change seeds for basin diversity; repeating the incumbent/RNG checkpoint may repeat the same plateau.
 - Use genetic or DE for broad search, coordinate search for grid-boundary refinement, and the hybrid for covariance-guided exploration with annealed basin escapes.
 - Compare results at equal evaluation budgets and seeds, not just total wall-clock time.

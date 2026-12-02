@@ -1,0 +1,14 @@
+Started: 2026-12-02T08:42:39+01:00
+Segment: 1; case: medium; algorithm: de
+Starting best candidate/checkpoint: -1.91017251636
+
+Continuing RNG stream from: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\cases\medium_optimizer_rng.npz
+Seeding from saved best: results\cases\medium_min_best.npz
+Search: de | GPU-batched population
+Case: medium | ESA problem: large-observatory-in-dro
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 256 | Batch: 2048 | Velocity bound: 10.0 | Seed: 20261115
+Starting fitness: -1.9101725163593102
+
+Interrupted by user before this segment completed.

@@ -1,0 +1,1411 @@
+Started: 2026-12-02T01:32:21+01:00
+Segment: 32; case: medium; algorithm: hybrid
+Starting best candidate/checkpoint: -1.91017251636
+
+Continuing RNG stream from: C:\Users\User\Desktop\Fakultet\DAA\Diart_Gerxhaliu_Interferometric_Mission\results\cases\medium_optimizer_rng.npz
+Seeding from saved best: results\cases\medium_min_best.npz
+Search: hybrid | GPU-batched population
+Case: medium | ESA problem: large-observatory-in-dro
+Objective: minimize ESA reference fitness
+GPU: NVIDIA GeForce RTX 5070 Laptop GPU
+Population: 20 | Batch: 2048 | Velocity bound: 10.0 | Seed: 20261115
+Starting fitness: -1.9101725163593102
+Hybrid CMA restart 1; sigma 0.2
+Hybrid CMA restart 2; sigma 0.5
+progress 5021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1875; temperature 0.0001779
+Hybrid CMA restart 3; sigma 1
+Hybrid CMA restart 4; sigma 0.2
+Hybrid CMA restart 5; sigma 0.5
+progress 10021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 6; sigma 1
+Hybrid CMA restart 7; sigma 0.2
+progress 15021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1486; temperature 0.0001779
+Hybrid CMA restart 8; sigma 0.5
+Hybrid CMA restart 9; sigma 1
+Hybrid CMA restart 10; sigma 0.2
+progress 20021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 11; sigma 0.5
+Hybrid CMA restart 12; sigma 1
+progress 25021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2877; temperature 0.0001779
+Hybrid CMA restart 13; sigma 0.2
+Hybrid CMA restart 14; sigma 0.5
+Hybrid CMA restart 15; sigma 1
+progress 30021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 16; sigma 0.2
+Hybrid CMA restart 17; sigma 0.5
+progress 35021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1869; temperature 0.0001779
+Hybrid CMA restart 18; sigma 1
+Hybrid CMA restart 19; sigma 0.2
+Hybrid CMA restart 20; sigma 0.5
+progress 40021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 21; sigma 1
+Hybrid CMA restart 22; sigma 0.2
+progress 45021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1511; temperature 0.0001779
+Hybrid CMA restart 23; sigma 0.5
+Hybrid CMA restart 24; sigma 1
+Hybrid CMA restart 25; sigma 0.2
+progress 50021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 26; sigma 0.5
+Hybrid CMA restart 27; sigma 1
+progress 55021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2888; temperature 0.0001779
+Hybrid CMA restart 28; sigma 0.2
+Hybrid CMA restart 29; sigma 0.5
+Hybrid CMA restart 30; sigma 1
+progress 60021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 31; sigma 0.2
+Hybrid CMA restart 32; sigma 0.5
+progress 65021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1851; temperature 0.0001779
+Hybrid CMA restart 33; sigma 1
+Hybrid CMA restart 34; sigma 0.2
+Hybrid CMA restart 35; sigma 0.5
+progress 70021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 36; sigma 1
+Hybrid CMA restart 37; sigma 0.2
+progress 75021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1539; temperature 0.0001779
+Hybrid CMA restart 38; sigma 0.5
+Hybrid CMA restart 39; sigma 1
+Hybrid CMA restart 40; sigma 0.2
+progress 80021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 41; sigma 0.5
+Hybrid CMA restart 42; sigma 1
+progress 85021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2882; temperature 0.0001779
+Hybrid CMA restart 43; sigma 0.2
+Hybrid CMA restart 44; sigma 0.5
+Hybrid CMA restart 45; sigma 1
+progress 90021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 46; sigma 0.2
+Hybrid CMA restart 47; sigma 0.5
+progress 95021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1863; temperature 0.0001779
+Hybrid CMA restart 48; sigma 1
+Hybrid CMA restart 49; sigma 0.2
+Hybrid CMA restart 50; sigma 0.5
+progress 100021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 51; sigma 1
+Hybrid CMA restart 52; sigma 0.2
+progress 105021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1501; temperature 0.0001779
+Hybrid CMA restart 53; sigma 0.5
+Hybrid CMA restart 54; sigma 1
+Hybrid CMA restart 55; sigma 0.2
+progress 110021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 56; sigma 0.5
+Hybrid CMA restart 57; sigma 1
+progress 115021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2891; temperature 0.0001779
+Hybrid CMA restart 58; sigma 0.2
+Hybrid CMA restart 59; sigma 0.5
+Hybrid CMA restart 60; sigma 1
+progress 120021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 61; sigma 0.2
+Hybrid CMA restart 62; sigma 0.5
+progress 125021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1848; temperature 0.0001779
+Hybrid CMA restart 63; sigma 1
+Hybrid CMA restart 64; sigma 0.2
+Hybrid CMA restart 65; sigma 0.5
+progress 130021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 66; sigma 1
+Hybrid CMA restart 67; sigma 0.2
+progress 135021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1492; temperature 0.0001779
+Hybrid CMA restart 68; sigma 0.5
+Hybrid CMA restart 69; sigma 1
+Hybrid CMA restart 70; sigma 0.2
+progress 140021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 71; sigma 0.5
+Hybrid CMA restart 72; sigma 1
+progress 145021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2859; temperature 0.0001779
+Hybrid CMA restart 73; sigma 0.2
+Hybrid CMA restart 74; sigma 0.5
+Hybrid CMA restart 75; sigma 1
+progress 150021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 76; sigma 0.2
+Hybrid CMA restart 77; sigma 0.5
+progress 155021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1842; temperature 0.0001779
+Hybrid CMA restart 78; sigma 1
+Hybrid CMA restart 79; sigma 0.2
+Hybrid CMA restart 80; sigma 0.5
+progress 160021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 81; sigma 1
+Hybrid CMA restart 82; sigma 0.2
+progress 165021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1498; temperature 0.0001779
+Hybrid CMA restart 83; sigma 0.5
+Hybrid CMA restart 84; sigma 1
+Hybrid CMA restart 85; sigma 0.2
+progress 170021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 86; sigma 0.5
+Hybrid CMA restart 87; sigma 1
+progress 175021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2878; temperature 0.0001779
+Hybrid CMA restart 88; sigma 0.2
+Hybrid CMA restart 89; sigma 0.5
+Hybrid CMA restart 90; sigma 1
+progress 180021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 91; sigma 0.2
+Hybrid CMA restart 92; sigma 0.5
+progress 185021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1843; temperature 0.0001779
+Hybrid CMA restart 93; sigma 1
+Hybrid CMA restart 94; sigma 0.2
+Hybrid CMA restart 95; sigma 0.5
+progress 190021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 96; sigma 1
+Hybrid CMA restart 97; sigma 0.2
+progress 195021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1483; temperature 0.0001779
+Hybrid CMA restart 98; sigma 0.5
+Hybrid CMA restart 99; sigma 1
+Hybrid CMA restart 100; sigma 0.2
+progress 200021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 101; sigma 0.5
+Hybrid CMA restart 102; sigma 1
+progress 205021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2888; temperature 0.0001779
+Hybrid CMA restart 103; sigma 0.2
+Hybrid CMA restart 104; sigma 0.5
+Hybrid CMA restart 105; sigma 1
+progress 210021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 106; sigma 0.2
+Hybrid CMA restart 107; sigma 0.5
+progress 215021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1842; temperature 0.0001779
+Hybrid CMA restart 108; sigma 1
+Hybrid CMA restart 109; sigma 0.2
+Hybrid CMA restart 110; sigma 0.5
+progress 220021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 111; sigma 1
+Hybrid CMA restart 112; sigma 0.2
+progress 225021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1487; temperature 0.0001779
+Hybrid CMA restart 113; sigma 0.5
+Hybrid CMA restart 114; sigma 1
+Hybrid CMA restart 115; sigma 0.2
+progress 230021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 116; sigma 0.5
+Hybrid CMA restart 117; sigma 1
+progress 235021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2845; temperature 0.0001779
+Hybrid CMA restart 118; sigma 0.2
+Hybrid CMA restart 119; sigma 0.5
+Hybrid CMA restart 120; sigma 1
+progress 240021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 121; sigma 0.2
+Hybrid CMA restart 122; sigma 0.5
+progress 245021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1844; temperature 0.0001779
+Hybrid CMA restart 123; sigma 1
+Hybrid CMA restart 124; sigma 0.2
+Hybrid CMA restart 125; sigma 0.5
+progress 250021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 126; sigma 1
+Hybrid CMA restart 127; sigma 0.2
+progress 255021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1472; temperature 0.0001779
+Hybrid CMA restart 128; sigma 0.5
+Hybrid CMA restart 129; sigma 1
+Hybrid CMA restart 130; sigma 0.2
+progress 260021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 131; sigma 0.5
+Hybrid CMA restart 132; sigma 1
+progress 265021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2859; temperature 0.0001779
+Hybrid CMA restart 133; sigma 0.2
+Hybrid CMA restart 134; sigma 0.5
+Hybrid CMA restart 135; sigma 1
+progress 270021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 136; sigma 0.2
+Hybrid CMA restart 137; sigma 0.5
+progress 275021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1871; temperature 0.0001779
+Hybrid CMA restart 138; sigma 1
+Hybrid CMA restart 139; sigma 0.2
+Hybrid CMA restart 140; sigma 0.5
+progress 280021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 141; sigma 1
+Hybrid CMA restart 142; sigma 0.2
+progress 285021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1477; temperature 0.0001779
+Hybrid CMA restart 143; sigma 0.5
+Hybrid CMA restart 144; sigma 1
+Hybrid CMA restart 145; sigma 0.2
+progress 290021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 146; sigma 0.5
+Hybrid CMA restart 147; sigma 1
+progress 295021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2871; temperature 0.0001779
+Hybrid CMA restart 148; sigma 0.2
+Hybrid CMA restart 149; sigma 0.5
+Hybrid CMA restart 150; sigma 1
+progress 300021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 151; sigma 0.2
+Hybrid CMA restart 152; sigma 0.5
+progress 305021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1871; temperature 0.0001779
+Hybrid CMA restart 153; sigma 1
+Hybrid CMA restart 154; sigma 0.2
+Hybrid CMA restart 155; sigma 0.5
+progress 310021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 156; sigma 1
+Hybrid CMA restart 157; sigma 0.2
+progress 315021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1477; temperature 0.0001779
+Hybrid CMA restart 158; sigma 0.5
+Hybrid CMA restart 159; sigma 1
+Hybrid CMA restart 160; sigma 0.2
+progress 320021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 161; sigma 0.5
+Hybrid CMA restart 162; sigma 1
+progress 325021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2875; temperature 0.0001779
+Hybrid CMA restart 163; sigma 0.2
+Hybrid CMA restart 164; sigma 0.5
+Hybrid CMA restart 165; sigma 1
+progress 330021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 166; sigma 0.2
+Hybrid CMA restart 167; sigma 0.5
+progress 335021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1846; temperature 0.0001779
+Hybrid CMA restart 168; sigma 1
+Hybrid CMA restart 169; sigma 0.2
+Hybrid CMA restart 170; sigma 0.5
+progress 340021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 171; sigma 1
+Hybrid CMA restart 172; sigma 0.2
+progress 345021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1482; temperature 0.0001779
+Hybrid CMA restart 173; sigma 0.5
+Hybrid CMA restart 174; sigma 1
+Hybrid CMA restart 175; sigma 0.2
+progress 350021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 176; sigma 0.5
+Hybrid CMA restart 177; sigma 1
+progress 355021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2855; temperature 0.0001779
+Hybrid CMA restart 178; sigma 0.2
+Hybrid CMA restart 179; sigma 0.5
+Hybrid CMA restart 180; sigma 1
+progress 360021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 181; sigma 0.2
+Hybrid CMA restart 182; sigma 0.5
+progress 365021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1847; temperature 0.0001779
+Hybrid CMA restart 183; sigma 1
+Hybrid CMA restart 184; sigma 0.2
+Hybrid CMA restart 185; sigma 0.5
+progress 370021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 186; sigma 1
+Hybrid CMA restart 187; sigma 0.2
+progress 375021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.148; temperature 0.0001779
+Hybrid CMA restart 188; sigma 0.5
+Hybrid CMA restart 189; sigma 1
+Hybrid CMA restart 190; sigma 0.2
+progress 380021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 191; sigma 0.5
+Hybrid CMA restart 192; sigma 1
+progress 385021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2874; temperature 0.0001779
+Hybrid CMA restart 193; sigma 0.2
+Hybrid CMA restart 194; sigma 0.5
+Hybrid CMA restart 195; sigma 1
+progress 390021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 196; sigma 0.2
+Hybrid CMA restart 197; sigma 0.5
+progress 395021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1871; temperature 0.0001779
+Hybrid CMA restart 198; sigma 1
+Hybrid CMA restart 199; sigma 0.2
+Hybrid CMA restart 200; sigma 0.5
+progress 400021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 201; sigma 1
+Hybrid CMA restart 202; sigma 0.2
+progress 405021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1467; temperature 0.0001779
+Hybrid CMA restart 203; sigma 0.5
+Hybrid CMA restart 204; sigma 1
+Hybrid CMA restart 205; sigma 0.2
+progress 410021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 206; sigma 0.5
+Hybrid CMA restart 207; sigma 1
+progress 415021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2867; temperature 0.0001779
+Hybrid CMA restart 208; sigma 0.2
+Hybrid CMA restart 209; sigma 0.5
+Hybrid CMA restart 210; sigma 1
+progress 420021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 211; sigma 0.2
+Hybrid CMA restart 212; sigma 0.5
+progress 425021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1865; temperature 0.0001779
+Hybrid CMA restart 213; sigma 1
+Hybrid CMA restart 214; sigma 0.2
+Hybrid CMA restart 215; sigma 0.5
+progress 430021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 216; sigma 1
+Hybrid CMA restart 217; sigma 0.2
+progress 435021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.148; temperature 0.0001779
+Hybrid CMA restart 218; sigma 0.5
+Hybrid CMA restart 219; sigma 1
+Hybrid CMA restart 220; sigma 0.2
+progress 440021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 221; sigma 0.5
+Hybrid CMA restart 222; sigma 1
+progress 445021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2876; temperature 0.0001779
+Hybrid CMA restart 223; sigma 0.2
+Hybrid CMA restart 224; sigma 0.5
+Hybrid CMA restart 225; sigma 1
+progress 450021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 226; sigma 0.2
+Hybrid CMA restart 227; sigma 0.5
+progress 455021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1835; temperature 0.0001779
+Hybrid CMA restart 228; sigma 1
+Hybrid CMA restart 229; sigma 0.2
+Hybrid CMA restart 230; sigma 0.5
+progress 460021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 231; sigma 1
+Hybrid CMA restart 232; sigma 0.2
+progress 465021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1488; temperature 0.0001779
+Hybrid CMA restart 233; sigma 0.5
+Hybrid CMA restart 234; sigma 1
+Hybrid CMA restart 235; sigma 0.2
+progress 470021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 236; sigma 0.5
+Hybrid CMA restart 237; sigma 1
+progress 475021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2864; temperature 0.0001779
+Hybrid CMA restart 238; sigma 0.2
+Hybrid CMA restart 239; sigma 0.5
+Hybrid CMA restart 240; sigma 1
+progress 480021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 241; sigma 0.2
+Hybrid CMA restart 242; sigma 0.5
+progress 485021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1884; temperature 0.0001779
+Hybrid CMA restart 243; sigma 1
+Hybrid CMA restart 244; sigma 0.2
+Hybrid CMA restart 245; sigma 0.5
+progress 490021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 246; sigma 1
+Hybrid CMA restart 247; sigma 0.2
+progress 495021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1483; temperature 0.0001779
+Hybrid CMA restart 248; sigma 0.5
+Hybrid CMA restart 249; sigma 1
+Hybrid CMA restart 250; sigma 0.2
+progress 500021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 251; sigma 0.5
+Hybrid CMA restart 252; sigma 1
+progress 505021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2886; temperature 0.0001779
+Hybrid CMA restart 253; sigma 0.2
+Hybrid CMA restart 254; sigma 0.5
+Hybrid CMA restart 255; sigma 1
+progress 510021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 256; sigma 0.2
+Hybrid CMA restart 257; sigma 0.5
+progress 515021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1846; temperature 0.0001779
+Hybrid CMA restart 258; sigma 1
+Hybrid CMA restart 259; sigma 0.2
+Hybrid CMA restart 260; sigma 0.5
+progress 520021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 261; sigma 1
+Hybrid CMA restart 262; sigma 0.2
+progress 525021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1487; temperature 0.0001779
+Hybrid CMA restart 263; sigma 0.5
+Hybrid CMA restart 264; sigma 1
+Hybrid CMA restart 265; sigma 0.2
+progress 530021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 266; sigma 0.5
+Hybrid CMA restart 267; sigma 1
+progress 535021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.289; temperature 0.0001779
+Hybrid CMA restart 268; sigma 0.2
+Hybrid CMA restart 269; sigma 0.5
+Hybrid CMA restart 270; sigma 1
+progress 540021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 271; sigma 0.2
+Hybrid CMA restart 272; sigma 0.5
+progress 545021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1854; temperature 0.0001779
+Hybrid CMA restart 273; sigma 1
+Hybrid CMA restart 274; sigma 0.2
+Hybrid CMA restart 275; sigma 0.5
+progress 550021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 276; sigma 1
+Hybrid CMA restart 277; sigma 0.2
+progress 555021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1468; temperature 0.0001779
+Hybrid CMA restart 278; sigma 0.5
+Hybrid CMA restart 279; sigma 1
+Hybrid CMA restart 280; sigma 0.2
+progress 560021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 281; sigma 0.5
+Hybrid CMA restart 282; sigma 1
+progress 565021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2887; temperature 0.0001779
+Hybrid CMA restart 283; sigma 0.2
+Hybrid CMA restart 284; sigma 0.5
+Hybrid CMA restart 285; sigma 1
+progress 570021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 286; sigma 0.2
+Hybrid CMA restart 287; sigma 0.5
+progress 575021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1826; temperature 0.0001779
+Hybrid CMA restart 288; sigma 1
+Hybrid CMA restart 289; sigma 0.2
+Hybrid CMA restart 290; sigma 0.5
+progress 580021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 291; sigma 1
+Hybrid CMA restart 292; sigma 0.2
+progress 585021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1499; temperature 0.0001779
+Hybrid CMA restart 293; sigma 0.5
+Hybrid CMA restart 294; sigma 1
+Hybrid CMA restart 295; sigma 0.2
+progress 590021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 296; sigma 0.5
+Hybrid CMA restart 297; sigma 1
+progress 595021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2859; temperature 0.0001779
+Hybrid CMA restart 298; sigma 0.2
+Hybrid CMA restart 299; sigma 0.5
+Hybrid CMA restart 300; sigma 1
+progress 600021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 301; sigma 0.2
+Hybrid CMA restart 302; sigma 0.5
+progress 605021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1866; temperature 0.0001779
+Hybrid CMA restart 303; sigma 1
+Hybrid CMA restart 304; sigma 0.2
+Hybrid CMA restart 305; sigma 0.5
+progress 610021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 306; sigma 1
+Hybrid CMA restart 307; sigma 0.2
+progress 615021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1471; temperature 0.0001779
+Hybrid CMA restart 308; sigma 0.5
+Hybrid CMA restart 309; sigma 1
+Hybrid CMA restart 310; sigma 0.2
+progress 620021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 311; sigma 0.5
+Hybrid CMA restart 312; sigma 1
+progress 625021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2866; temperature 0.0001779
+Hybrid CMA restart 313; sigma 0.2
+Hybrid CMA restart 314; sigma 0.5
+Hybrid CMA restart 315; sigma 1
+progress 630021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 316; sigma 0.2
+Hybrid CMA restart 317; sigma 0.5
+progress 635021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.187; temperature 0.0001779
+Hybrid CMA restart 318; sigma 1
+Hybrid CMA restart 319; sigma 0.2
+Hybrid CMA restart 320; sigma 0.5
+progress 640021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 321; sigma 1
+Hybrid CMA restart 322; sigma 0.2
+progress 645021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1476; temperature 0.0001779
+Hybrid CMA restart 323; sigma 0.5
+Hybrid CMA restart 324; sigma 1
+Hybrid CMA restart 325; sigma 0.2
+progress 650021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 326; sigma 0.5
+Hybrid CMA restart 327; sigma 1
+progress 655021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2881; temperature 0.0001779
+Hybrid CMA restart 328; sigma 0.2
+Hybrid CMA restart 329; sigma 0.5
+Hybrid CMA restart 330; sigma 1
+progress 660021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 331; sigma 0.2
+Hybrid CMA restart 332; sigma 0.5
+progress 665021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.185; temperature 0.0001779
+Hybrid CMA restart 333; sigma 1
+Hybrid CMA restart 334; sigma 0.2
+Hybrid CMA restart 335; sigma 0.5
+progress 670021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 336; sigma 1
+Hybrid CMA restart 337; sigma 0.2
+progress 675021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.147; temperature 0.0001779
+Hybrid CMA restart 338; sigma 0.5
+Hybrid CMA restart 339; sigma 1
+Hybrid CMA restart 340; sigma 0.2
+progress 680021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 341; sigma 0.5
+Hybrid CMA restart 342; sigma 1
+progress 685021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2865; temperature 0.0001779
+Hybrid CMA restart 343; sigma 0.2
+Hybrid CMA restart 344; sigma 0.5
+Hybrid CMA restart 345; sigma 1
+progress 690021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 346; sigma 0.2
+Hybrid CMA restart 347; sigma 0.5
+progress 695021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1861; temperature 0.0001779
+Hybrid CMA restart 348; sigma 1
+Hybrid CMA restart 349; sigma 0.2
+Hybrid CMA restart 350; sigma 0.5
+progress 700021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 351; sigma 1
+Hybrid CMA restart 352; sigma 0.2
+progress 705021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1466; temperature 0.0001779
+Hybrid CMA restart 353; sigma 0.5
+Hybrid CMA restart 354; sigma 1
+Hybrid CMA restart 355; sigma 0.2
+progress 710021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 356; sigma 0.5
+Hybrid CMA restart 357; sigma 1
+progress 715021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2887; temperature 0.0001779
+Hybrid CMA restart 358; sigma 0.2
+Hybrid CMA restart 359; sigma 0.5
+Hybrid CMA restart 360; sigma 1
+progress 720021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 361; sigma 0.2
+Hybrid CMA restart 362; sigma 0.5
+progress 725021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1867; temperature 0.0001779
+Hybrid CMA restart 363; sigma 1
+Hybrid CMA restart 364; sigma 0.2
+Hybrid CMA restart 365; sigma 0.5
+progress 730021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 366; sigma 1
+Hybrid CMA restart 367; sigma 0.2
+progress 735021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1473; temperature 0.0001779
+Hybrid CMA restart 368; sigma 0.5
+Hybrid CMA restart 369; sigma 1
+Hybrid CMA restart 370; sigma 0.2
+progress 740021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 371; sigma 0.5
+Hybrid CMA restart 372; sigma 1
+progress 745021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2879; temperature 0.0001779
+Hybrid CMA restart 373; sigma 0.2
+Hybrid CMA restart 374; sigma 0.5
+Hybrid CMA restart 375; sigma 1
+progress 750021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 376; sigma 0.2
+Hybrid CMA restart 377; sigma 0.5
+progress 755021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1871; temperature 0.0001779
+Hybrid CMA restart 378; sigma 1
+Hybrid CMA restart 379; sigma 0.2
+Hybrid CMA restart 380; sigma 0.5
+progress 760021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 381; sigma 1
+Hybrid CMA restart 382; sigma 0.2
+progress 765021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1492; temperature 0.0001779
+Hybrid CMA restart 383; sigma 0.5
+Hybrid CMA restart 384; sigma 1
+Hybrid CMA restart 385; sigma 0.2
+progress 770021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 386; sigma 0.5
+Hybrid CMA restart 387; sigma 1
+progress 775021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.287; temperature 0.0001779
+Hybrid CMA restart 388; sigma 0.2
+Hybrid CMA restart 389; sigma 0.5
+Hybrid CMA restart 390; sigma 1
+progress 780021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 391; sigma 0.2
+Hybrid CMA restart 392; sigma 0.5
+progress 785021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1862; temperature 0.0001779
+Hybrid CMA restart 393; sigma 1
+Hybrid CMA restart 394; sigma 0.2
+Hybrid CMA restart 395; sigma 0.5
+progress 790021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 396; sigma 1
+Hybrid CMA restart 397; sigma 0.2
+progress 795021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.152; temperature 0.0001779
+Hybrid CMA restart 398; sigma 0.5
+Hybrid CMA restart 399; sigma 1
+Hybrid CMA restart 400; sigma 0.2
+progress 800021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 401; sigma 0.5
+Hybrid CMA restart 402; sigma 1
+progress 805021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2893; temperature 0.0001779
+Hybrid CMA restart 403; sigma 0.2
+Hybrid CMA restart 404; sigma 0.5
+Hybrid CMA restart 405; sigma 1
+progress 810021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 406; sigma 0.2
+Hybrid CMA restart 407; sigma 0.5
+progress 815021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1883; temperature 0.0001779
+Hybrid CMA restart 408; sigma 1
+Hybrid CMA restart 409; sigma 0.2
+Hybrid CMA restart 410; sigma 0.5
+progress 820021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 411; sigma 1
+Hybrid CMA restart 412; sigma 0.2
+progress 825021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1468; temperature 0.0001779
+Hybrid CMA restart 413; sigma 0.5
+Hybrid CMA restart 414; sigma 1
+Hybrid CMA restart 415; sigma 0.2
+progress 830021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 416; sigma 0.5
+Hybrid CMA restart 417; sigma 1
+progress 835021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2887; temperature 0.0001779
+Hybrid CMA restart 418; sigma 0.2
+Hybrid CMA restart 419; sigma 0.5
+Hybrid CMA restart 420; sigma 1
+progress 840021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 421; sigma 0.2
+Hybrid CMA restart 422; sigma 0.5
+progress 845021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.185; temperature 0.0001779
+Hybrid CMA restart 423; sigma 1
+Hybrid CMA restart 424; sigma 0.2
+Hybrid CMA restart 425; sigma 0.5
+progress 850021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 426; sigma 1
+Hybrid CMA restart 427; sigma 0.2
+progress 855021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1465; temperature 0.0001779
+Hybrid CMA restart 428; sigma 0.5
+Hybrid CMA restart 429; sigma 1
+Hybrid CMA restart 430; sigma 0.2
+progress 860021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 431; sigma 0.5
+Hybrid CMA restart 432; sigma 1
+progress 865021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2863; temperature 0.0001779
+Hybrid CMA restart 433; sigma 0.2
+Hybrid CMA restart 434; sigma 0.5
+Hybrid CMA restart 435; sigma 1
+progress 870021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 436; sigma 0.2
+Hybrid CMA restart 437; sigma 0.5
+progress 875021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1861; temperature 0.0001779
+Hybrid CMA restart 438; sigma 1
+Hybrid CMA restart 439; sigma 0.2
+Hybrid CMA restart 440; sigma 0.5
+progress 880021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 441; sigma 1
+Hybrid CMA restart 442; sigma 0.2
+progress 885021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1457; temperature 0.0001779
+Hybrid CMA restart 443; sigma 0.5
+Hybrid CMA restart 444; sigma 1
+Hybrid CMA restart 445; sigma 0.2
+progress 890021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 446; sigma 0.5
+Hybrid CMA restart 447; sigma 1
+progress 895021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2873; temperature 0.0001779
+Hybrid CMA restart 448; sigma 0.2
+Hybrid CMA restart 449; sigma 0.5
+Hybrid CMA restart 450; sigma 1
+progress 900021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 451; sigma 0.2
+Hybrid CMA restart 452; sigma 0.5
+progress 905021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1847; temperature 0.0001779
+Hybrid CMA restart 453; sigma 1
+Hybrid CMA restart 454; sigma 0.2
+Hybrid CMA restart 455; sigma 0.5
+progress 910021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 456; sigma 1
+Hybrid CMA restart 457; sigma 0.2
+progress 915021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.15; temperature 0.0001779
+Hybrid CMA restart 458; sigma 0.5
+Hybrid CMA restart 459; sigma 1
+Hybrid CMA restart 460; sigma 0.2
+progress 920021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 461; sigma 0.5
+Hybrid CMA restart 462; sigma 1
+progress 925021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2846; temperature 0.0001779
+Hybrid CMA restart 463; sigma 0.2
+Hybrid CMA restart 464; sigma 0.5
+Hybrid CMA restart 465; sigma 1
+progress 930021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 466; sigma 0.2
+Hybrid CMA restart 467; sigma 0.5
+progress 935021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1847; temperature 0.0001779
+Hybrid CMA restart 468; sigma 1
+Hybrid CMA restart 469; sigma 0.2
+Hybrid CMA restart 470; sigma 0.5
+progress 940021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 471; sigma 1
+Hybrid CMA restart 472; sigma 0.2
+progress 945021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1484; temperature 0.0001779
+Hybrid CMA restart 473; sigma 0.5
+Hybrid CMA restart 474; sigma 1
+Hybrid CMA restart 475; sigma 0.2
+progress 950021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 476; sigma 0.5
+Hybrid CMA restart 477; sigma 1
+progress 955021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2867; temperature 0.0001779
+Hybrid CMA restart 478; sigma 0.2
+Hybrid CMA restart 479; sigma 0.5
+Hybrid CMA restart 480; sigma 1
+progress 960021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 481; sigma 0.2
+Hybrid CMA restart 482; sigma 0.5
+progress 965021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1876; temperature 0.0001779
+Hybrid CMA restart 483; sigma 1
+Hybrid CMA restart 484; sigma 0.2
+Hybrid CMA restart 485; sigma 0.5
+progress 970021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 486; sigma 1
+Hybrid CMA restart 487; sigma 0.2
+progress 975021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1499; temperature 0.0001779
+Hybrid CMA restart 488; sigma 0.5
+Hybrid CMA restart 489; sigma 1
+Hybrid CMA restart 490; sigma 0.2
+progress 980021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 491; sigma 0.5
+Hybrid CMA restart 492; sigma 1
+progress 985021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2891; temperature 0.0001779
+Hybrid CMA restart 493; sigma 0.2
+Hybrid CMA restart 494; sigma 0.5
+Hybrid CMA restart 495; sigma 1
+progress 990021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 496; sigma 0.2
+Hybrid CMA restart 497; sigma 0.5
+progress 995021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1868; temperature 0.0001779
+Hybrid CMA restart 498; sigma 1
+Hybrid CMA restart 499; sigma 0.2
+Hybrid CMA restart 500; sigma 0.5
+progress 1000021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 501; sigma 1
+Hybrid CMA restart 502; sigma 0.2
+progress 1005021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1485; temperature 0.0001779
+Hybrid CMA restart 503; sigma 0.5
+Hybrid CMA restart 504; sigma 1
+Hybrid CMA restart 505; sigma 0.2
+progress 1010021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 506; sigma 0.5
+Hybrid CMA restart 507; sigma 1
+progress 1015021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2881; temperature 0.0001779
+Hybrid CMA restart 508; sigma 0.2
+Hybrid CMA restart 509; sigma 0.5
+Hybrid CMA restart 510; sigma 1
+progress 1020021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 511; sigma 0.2
+Hybrid CMA restart 512; sigma 0.5
+progress 1025021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1862; temperature 0.0001779
+Hybrid CMA restart 513; sigma 1
+Hybrid CMA restart 514; sigma 0.2
+Hybrid CMA restart 515; sigma 0.5
+progress 1030021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 516; sigma 1
+Hybrid CMA restart 517; sigma 0.2
+progress 1035021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.149; temperature 0.0001779
+Hybrid CMA restart 518; sigma 0.5
+Hybrid CMA restart 519; sigma 1
+Hybrid CMA restart 520; sigma 0.2
+progress 1040021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 521; sigma 0.5
+Hybrid CMA restart 522; sigma 1
+progress 1045021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2875; temperature 0.0001779
+Hybrid CMA restart 523; sigma 0.2
+Hybrid CMA restart 524; sigma 0.5
+Hybrid CMA restart 525; sigma 1
+progress 1050021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 526; sigma 0.2
+Hybrid CMA restart 527; sigma 0.5
+progress 1055021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1866; temperature 0.0001779
+Hybrid CMA restart 528; sigma 1
+Hybrid CMA restart 529; sigma 0.2
+Hybrid CMA restart 530; sigma 0.5
+progress 1060021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 531; sigma 1
+Hybrid CMA restart 532; sigma 0.2
+progress 1065021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1477; temperature 0.0001779
+Hybrid CMA restart 533; sigma 0.5
+Hybrid CMA restart 534; sigma 1
+Hybrid CMA restart 535; sigma 0.2
+progress 1070021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 536; sigma 0.5
+Hybrid CMA restart 537; sigma 1
+progress 1075021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2867; temperature 0.0001779
+Hybrid CMA restart 538; sigma 0.2
+Hybrid CMA restart 539; sigma 0.5
+Hybrid CMA restart 540; sigma 1
+progress 1080021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 541; sigma 0.2
+Hybrid CMA restart 542; sigma 0.5
+progress 1085021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1869; temperature 0.0001779
+Hybrid CMA restart 543; sigma 1
+Hybrid CMA restart 544; sigma 0.2
+Hybrid CMA restart 545; sigma 0.5
+progress 1090021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 546; sigma 1
+Hybrid CMA restart 547; sigma 0.2
+progress 1095021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1471; temperature 0.0001779
+Hybrid CMA restart 548; sigma 0.5
+Hybrid CMA restart 549; sigma 1
+Hybrid CMA restart 550; sigma 0.2
+progress 1100021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 551; sigma 0.5
+Hybrid CMA restart 552; sigma 1
+progress 1105021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2849; temperature 0.0001779
+Hybrid CMA restart 553; sigma 0.2
+Hybrid CMA restart 554; sigma 0.5
+Hybrid CMA restart 555; sigma 1
+progress 1110021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 556; sigma 0.2
+Hybrid CMA restart 557; sigma 0.5
+progress 1115021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.184; temperature 0.0001779
+Hybrid CMA restart 558; sigma 1
+Hybrid CMA restart 559; sigma 0.2
+Hybrid CMA restart 560; sigma 0.5
+progress 1120021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 561; sigma 1
+Hybrid CMA restart 562; sigma 0.2
+progress 1125021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1476; temperature 0.0001779
+Hybrid CMA restart 563; sigma 0.5
+Hybrid CMA restart 564; sigma 1
+Hybrid CMA restart 565; sigma 0.2
+progress 1130021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 566; sigma 0.5
+Hybrid CMA restart 567; sigma 1
+progress 1135021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2889; temperature 0.0001779
+Hybrid CMA restart 568; sigma 0.2
+Hybrid CMA restart 569; sigma 0.5
+Hybrid CMA restart 570; sigma 1
+progress 1140021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 571; sigma 0.2
+Hybrid CMA restart 572; sigma 0.5
+progress 1145021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1858; temperature 0.0001779
+Hybrid CMA restart 573; sigma 1
+Hybrid CMA restart 574; sigma 0.2
+Hybrid CMA restart 575; sigma 0.5
+progress 1150021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 576; sigma 1
+Hybrid CMA restart 577; sigma 0.2
+progress 1155021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.151; temperature 0.0001779
+Hybrid CMA restart 578; sigma 0.5
+Hybrid CMA restart 579; sigma 1
+Hybrid CMA restart 580; sigma 0.2
+progress 1160021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 581; sigma 0.5
+Hybrid CMA restart 582; sigma 1
+progress 1165021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2873; temperature 0.0001779
+Hybrid CMA restart 583; sigma 0.2
+Hybrid CMA restart 584; sigma 0.5
+Hybrid CMA restart 585; sigma 1
+progress 1170021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 586; sigma 0.2
+Hybrid CMA restart 587; sigma 0.5
+progress 1175021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1868; temperature 0.0001779
+Hybrid CMA restart 588; sigma 1
+Hybrid CMA restart 589; sigma 0.2
+Hybrid CMA restart 590; sigma 0.5
+progress 1180021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 591; sigma 1
+Hybrid CMA restart 592; sigma 0.2
+progress 1185021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1494; temperature 0.0001779
+Hybrid CMA restart 593; sigma 0.5
+Hybrid CMA restart 594; sigma 1
+Hybrid CMA restart 595; sigma 0.2
+progress 1190021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 596; sigma 0.5
+Hybrid CMA restart 597; sigma 1
+progress 1195021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2869; temperature 0.0001779
+Hybrid CMA restart 598; sigma 0.2
+Hybrid CMA restart 599; sigma 0.5
+Hybrid CMA restart 600; sigma 1
+progress 1200021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 601; sigma 0.2
+Hybrid CMA restart 602; sigma 0.5
+progress 1205021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1832; temperature 0.0001779
+Hybrid CMA restart 603; sigma 1
+Hybrid CMA restart 604; sigma 0.2
+Hybrid CMA restart 605; sigma 0.5
+progress 1210021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 606; sigma 1
+Hybrid CMA restart 607; sigma 0.2
+progress 1215021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1476; temperature 0.0001779
+Hybrid CMA restart 608; sigma 0.5
+Hybrid CMA restart 609; sigma 1
+Hybrid CMA restart 610; sigma 0.2
+progress 1220021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 611; sigma 0.5
+Hybrid CMA restart 612; sigma 1
+progress 1225021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2876; temperature 0.0001779
+Hybrid CMA restart 613; sigma 0.2
+Hybrid CMA restart 614; sigma 0.5
+Hybrid CMA restart 615; sigma 1
+progress 1230021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 616; sigma 0.2
+Hybrid CMA restart 617; sigma 0.5
+progress 1235021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1843; temperature 0.0001779
+Hybrid CMA restart 618; sigma 1
+Hybrid CMA restart 619; sigma 0.2
+Hybrid CMA restart 620; sigma 0.5
+progress 1240021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 621; sigma 1
+Hybrid CMA restart 622; sigma 0.2
+progress 1245021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1485; temperature 0.0001779
+Hybrid CMA restart 623; sigma 0.5
+Hybrid CMA restart 624; sigma 1
+Hybrid CMA restart 625; sigma 0.2
+progress 1250021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 626; sigma 0.5
+Hybrid CMA restart 627; sigma 1
+progress 1255021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2872; temperature 0.0001779
+Hybrid CMA restart 628; sigma 0.2
+Hybrid CMA restart 629; sigma 0.5
+Hybrid CMA restart 630; sigma 1
+progress 1260021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 631; sigma 0.2
+Hybrid CMA restart 632; sigma 0.5
+progress 1265021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1869; temperature 0.0001779
+Hybrid CMA restart 633; sigma 1
+Hybrid CMA restart 634; sigma 0.2
+Hybrid CMA restart 635; sigma 0.5
+progress 1270021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 636; sigma 1
+Hybrid CMA restart 637; sigma 0.2
+progress 1275021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1471; temperature 0.0001779
+Hybrid CMA restart 638; sigma 0.5
+Hybrid CMA restart 639; sigma 1
+Hybrid CMA restart 640; sigma 0.2
+progress 1280021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 641; sigma 0.5
+Hybrid CMA restart 642; sigma 1
+progress 1285021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2908; temperature 0.0001779
+Hybrid CMA restart 643; sigma 0.2
+Hybrid CMA restart 644; sigma 0.5
+Hybrid CMA restart 645; sigma 1
+progress 1290021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 646; sigma 0.2
+Hybrid CMA restart 647; sigma 0.5
+progress 1295021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1841; temperature 0.0001779
+Hybrid CMA restart 648; sigma 1
+Hybrid CMA restart 649; sigma 0.2
+Hybrid CMA restart 650; sigma 0.5
+progress 1300021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 651; sigma 1
+Hybrid CMA restart 652; sigma 0.2
+progress 1305021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1464; temperature 0.0001779
+Hybrid CMA restart 653; sigma 0.5
+Hybrid CMA restart 654; sigma 1
+Hybrid CMA restart 655; sigma 0.2
+progress 1310021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 656; sigma 0.5
+Hybrid CMA restart 657; sigma 1
+progress 1315021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.288; temperature 0.0001779
+Hybrid CMA restart 658; sigma 0.2
+Hybrid CMA restart 659; sigma 0.5
+Hybrid CMA restart 660; sigma 1
+progress 1320021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 661; sigma 0.2
+Hybrid CMA restart 662; sigma 0.5
+progress 1325021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1846; temperature 0.0001779
+Hybrid CMA restart 663; sigma 1
+Hybrid CMA restart 664; sigma 0.2
+Hybrid CMA restart 665; sigma 0.5
+progress 1330021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 666; sigma 1
+Hybrid CMA restart 667; sigma 0.2
+progress 1335021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1496; temperature 0.0001779
+Hybrid CMA restart 668; sigma 0.5
+Hybrid CMA restart 669; sigma 1
+Hybrid CMA restart 670; sigma 0.2
+progress 1340021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 671; sigma 0.5
+Hybrid CMA restart 672; sigma 1
+progress 1345021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2869; temperature 0.0001779
+Hybrid CMA restart 673; sigma 0.2
+Hybrid CMA restart 674; sigma 0.5
+Hybrid CMA restart 675; sigma 1
+progress 1350021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 676; sigma 0.2
+Hybrid CMA restart 677; sigma 0.5
+progress 1355021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1856; temperature 0.0001779
+Hybrid CMA restart 678; sigma 1
+Hybrid CMA restart 679; sigma 0.2
+Hybrid CMA restart 680; sigma 0.5
+progress 1360021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 681; sigma 1
+Hybrid CMA restart 682; sigma 0.2
+progress 1365021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.147; temperature 0.0001779
+Hybrid CMA restart 683; sigma 0.5
+Hybrid CMA restart 684; sigma 1
+Hybrid CMA restart 685; sigma 0.2
+progress 1370021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 686; sigma 0.5
+Hybrid CMA restart 687; sigma 1
+progress 1375021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2861; temperature 0.0001779
+Hybrid CMA restart 688; sigma 0.2
+Hybrid CMA restart 689; sigma 0.5
+Hybrid CMA restart 690; sigma 1
+progress 1380021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 691; sigma 0.2
+Hybrid CMA restart 692; sigma 0.5
+progress 1385021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1851; temperature 0.0001779
+Hybrid CMA restart 693; sigma 1
+Hybrid CMA restart 694; sigma 0.2
+Hybrid CMA restart 695; sigma 0.5
+progress 1390021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 696; sigma 1
+Hybrid CMA restart 697; sigma 0.2
+progress 1395021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1486; temperature 0.0001779
+Hybrid CMA restart 698; sigma 0.5
+Hybrid CMA restart 699; sigma 1
+Hybrid CMA restart 700; sigma 0.2
+progress 1400021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 701; sigma 0.5
+Hybrid CMA restart 702; sigma 1
+progress 1405021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2881; temperature 0.0001779
+Hybrid CMA restart 703; sigma 0.2
+Hybrid CMA restart 704; sigma 0.5
+Hybrid CMA restart 705; sigma 1
+progress 1410021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 706; sigma 0.2
+Hybrid CMA restart 707; sigma 0.5
+progress 1415021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1872; temperature 0.0001779
+Hybrid CMA restart 708; sigma 1
+Hybrid CMA restart 709; sigma 0.2
+Hybrid CMA restart 710; sigma 0.5
+progress 1420021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 711; sigma 1
+Hybrid CMA restart 712; sigma 0.2
+progress 1425021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1442; temperature 0.0001779
+Hybrid CMA restart 713; sigma 0.5
+Hybrid CMA restart 714; sigma 1
+Hybrid CMA restart 715; sigma 0.2
+progress 1430021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 716; sigma 0.5
+Hybrid CMA restart 717; sigma 1
+progress 1435021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2872; temperature 0.0001779
+Hybrid CMA restart 718; sigma 0.2
+Hybrid CMA restart 719; sigma 0.5
+Hybrid CMA restart 720; sigma 1
+progress 1440021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 721; sigma 0.2
+Hybrid CMA restart 722; sigma 0.5
+progress 1445021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1847; temperature 0.0001779
+Hybrid CMA restart 723; sigma 1
+Hybrid CMA restart 724; sigma 0.2
+Hybrid CMA restart 725; sigma 0.5
+progress 1450021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 726; sigma 1
+Hybrid CMA restart 727; sigma 0.2
+progress 1455021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1476; temperature 0.0001779
+Hybrid CMA restart 728; sigma 0.5
+Hybrid CMA restart 729; sigma 1
+Hybrid CMA restart 730; sigma 0.2
+progress 1460021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 731; sigma 0.5
+Hybrid CMA restart 732; sigma 1
+progress 1465021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2889; temperature 0.0001779
+Hybrid CMA restart 733; sigma 0.2
+Hybrid CMA restart 734; sigma 0.5
+Hybrid CMA restart 735; sigma 1
+progress 1470021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 736; sigma 0.2
+Hybrid CMA restart 737; sigma 0.5
+progress 1475021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1862; temperature 0.0001779
+Hybrid CMA restart 738; sigma 1
+Hybrid CMA restart 739; sigma 0.2
+Hybrid CMA restart 740; sigma 0.5
+progress 1480021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 741; sigma 1
+Hybrid CMA restart 742; sigma 0.2
+progress 1485021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1514; temperature 0.0001779
+Hybrid CMA restart 743; sigma 0.5
+Hybrid CMA restart 744; sigma 1
+Hybrid CMA restart 745; sigma 0.2
+progress 1490021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 746; sigma 0.5
+Hybrid CMA restart 747; sigma 1
+progress 1495021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.288; temperature 0.0001779
+Hybrid CMA restart 748; sigma 0.2
+Hybrid CMA restart 749; sigma 0.5
+Hybrid CMA restart 750; sigma 1
+progress 1500021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 751; sigma 0.2
+Hybrid CMA restart 752; sigma 0.5
+progress 1505021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1856; temperature 0.0001779
+Hybrid CMA restart 753; sigma 1
+Hybrid CMA restart 754; sigma 0.2
+Hybrid CMA restart 755; sigma 0.5
+progress 1510021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 756; sigma 1
+Hybrid CMA restart 757; sigma 0.2
+progress 1515021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1501; temperature 0.0001779
+Hybrid CMA restart 758; sigma 0.5
+Hybrid CMA restart 759; sigma 1
+Hybrid CMA restart 760; sigma 0.2
+progress 1520021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 761; sigma 0.5
+Hybrid CMA restart 762; sigma 1
+progress 1525021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.289; temperature 0.0001779
+Hybrid CMA restart 763; sigma 0.2
+Hybrid CMA restart 764; sigma 0.5
+Hybrid CMA restart 765; sigma 1
+progress 1530021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 766; sigma 0.2
+Hybrid CMA restart 767; sigma 0.5
+progress 1535021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1841; temperature 0.0001779
+Hybrid CMA restart 768; sigma 1
+Hybrid CMA restart 769; sigma 0.2
+Hybrid CMA restart 770; sigma 0.5
+progress 1540021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 771; sigma 1
+Hybrid CMA restart 772; sigma 0.2
+progress 1545021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1477; temperature 0.0001779
+Hybrid CMA restart 773; sigma 0.5
+Hybrid CMA restart 774; sigma 1
+Hybrid CMA restart 775; sigma 0.2
+progress 1550021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 776; sigma 0.5
+Hybrid CMA restart 777; sigma 1
+progress 1555021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2882; temperature 0.0001779
+Hybrid CMA restart 778; sigma 0.2
+Hybrid CMA restart 779; sigma 0.5
+Hybrid CMA restart 780; sigma 1
+progress 1560021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 781; sigma 0.2
+Hybrid CMA restart 782; sigma 0.5
+progress 1565021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1845; temperature 0.0001779
+Hybrid CMA restart 783; sigma 1
+Hybrid CMA restart 784; sigma 0.2
+Hybrid CMA restart 785; sigma 0.5
+progress 1570021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 786; sigma 1
+Hybrid CMA restart 787; sigma 0.2
+progress 1575021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1499; temperature 0.0001779
+Hybrid CMA restart 788; sigma 0.5
+Hybrid CMA restart 789; sigma 1
+Hybrid CMA restart 790; sigma 0.2
+progress 1580021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 791; sigma 0.5
+Hybrid CMA restart 792; sigma 1
+progress 1585021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2862; temperature 0.0001779
+Hybrid CMA restart 793; sigma 0.2
+Hybrid CMA restart 794; sigma 0.5
+Hybrid CMA restart 795; sigma 1
+progress 1590021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 796; sigma 0.2
+Hybrid CMA restart 797; sigma 0.5
+progress 1595021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1862; temperature 0.0001779
+Hybrid CMA restart 798; sigma 1
+Hybrid CMA restart 799; sigma 0.2
+Hybrid CMA restart 800; sigma 0.5
+progress 1600021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 801; sigma 1
+Hybrid CMA restart 802; sigma 0.2
+progress 1605021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1489; temperature 0.0001779
+Hybrid CMA restart 803; sigma 0.5
+Hybrid CMA restart 804; sigma 1
+Hybrid CMA restart 805; sigma 0.2
+progress 1610021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 806; sigma 0.5
+Hybrid CMA restart 807; sigma 1
+progress 1615021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2858; temperature 0.0001779
+Hybrid CMA restart 808; sigma 0.2
+Hybrid CMA restart 809; sigma 0.5
+Hybrid CMA restart 810; sigma 1
+progress 1620021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 811; sigma 0.2
+Hybrid CMA restart 812; sigma 0.5
+progress 1625021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1855; temperature 0.0001779
+Hybrid CMA restart 813; sigma 1
+Hybrid CMA restart 814; sigma 0.2
+Hybrid CMA restart 815; sigma 0.5
+progress 1630021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 816; sigma 1
+Hybrid CMA restart 817; sigma 0.2
+progress 1635021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1503; temperature 0.0001779
+Hybrid CMA restart 818; sigma 0.5
+Hybrid CMA restart 819; sigma 1
+Hybrid CMA restart 820; sigma 0.2
+progress 1640021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 821; sigma 0.5
+Hybrid CMA restart 822; sigma 1
+progress 1645021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2895; temperature 0.0001779
+Hybrid CMA restart 823; sigma 0.2
+Hybrid CMA restart 824; sigma 0.5
+Hybrid CMA restart 825; sigma 1
+progress 1650021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 826; sigma 0.2
+Hybrid CMA restart 827; sigma 0.5
+progress 1655021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1866; temperature 0.0001779
+Hybrid CMA restart 828; sigma 1
+Hybrid CMA restart 829; sigma 0.2
+Hybrid CMA restart 830; sigma 0.5
+progress 1660021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 831; sigma 1
+Hybrid CMA restart 832; sigma 0.2
+progress 1665021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.147; temperature 0.0001779
+Hybrid CMA restart 833; sigma 0.5
+Hybrid CMA restart 834; sigma 1
+Hybrid CMA restart 835; sigma 0.2
+progress 1670021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 836; sigma 0.5
+Hybrid CMA restart 837; sigma 1
+progress 1675021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2882; temperature 0.0001779
+Hybrid CMA restart 838; sigma 0.2
+Hybrid CMA restart 839; sigma 0.5
+Hybrid CMA restart 840; sigma 1
+progress 1680021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 841; sigma 0.2
+Hybrid CMA restart 842; sigma 0.5
+progress 1685021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1861; temperature 0.0001779
+Hybrid CMA restart 843; sigma 1
+Hybrid CMA restart 844; sigma 0.2
+Hybrid CMA restart 845; sigma 0.5
+progress 1690021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 846; sigma 1
+Hybrid CMA restart 847; sigma 0.2
+progress 1695021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1481; temperature 0.0001779
+Hybrid CMA restart 848; sigma 0.5
+Hybrid CMA restart 849; sigma 1
+Hybrid CMA restart 850; sigma 0.2
+progress 1700021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 851; sigma 0.5
+Hybrid CMA restart 852; sigma 1
+progress 1705021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2862; temperature 0.0001779
+Hybrid CMA restart 853; sigma 0.2
+Hybrid CMA restart 854; sigma 0.5
+Hybrid CMA restart 855; sigma 1
+progress 1710021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 856; sigma 0.2
+Hybrid CMA restart 857; sigma 0.5
+progress 1715021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1844; temperature 0.0001779
+Hybrid CMA restart 858; sigma 1
+Hybrid CMA restart 859; sigma 0.2
+Hybrid CMA restart 860; sigma 0.5
+progress 1720021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 861; sigma 1
+Hybrid CMA restart 862; sigma 0.2
+progress 1725021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1478; temperature 0.0001779
+Hybrid CMA restart 863; sigma 0.5
+Hybrid CMA restart 864; sigma 1
+Hybrid CMA restart 865; sigma 0.2
+progress 1730021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 866; sigma 0.5
+Hybrid CMA restart 867; sigma 1
+progress 1735021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2876; temperature 0.0001779
+Hybrid CMA restart 868; sigma 0.2
+Hybrid CMA restart 869; sigma 0.5
+Hybrid CMA restart 870; sigma 1
+progress 1740021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 871; sigma 0.2
+Hybrid CMA restart 872; sigma 0.5
+progress 1745021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1836; temperature 0.0001779
+Hybrid CMA restart 873; sigma 1
+Hybrid CMA restart 874; sigma 0.2
+Hybrid CMA restart 875; sigma 0.5
+progress 1750021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 876; sigma 1
+Hybrid CMA restart 877; sigma 0.2
+progress 1755021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1464; temperature 0.0001779
+Hybrid CMA restart 878; sigma 0.5
+Hybrid CMA restart 879; sigma 1
+Hybrid CMA restart 880; sigma 0.2
+progress 1760021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 881; sigma 0.5
+Hybrid CMA restart 882; sigma 1
+progress 1765021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2873; temperature 0.0001779
+Hybrid CMA restart 883; sigma 0.2
+Hybrid CMA restart 884; sigma 0.5
+Hybrid CMA restart 885; sigma 1
+progress 1770021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 886; sigma 0.2
+Hybrid CMA restart 887; sigma 0.5
+progress 1775021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1872; temperature 0.0001779
+Hybrid CMA restart 888; sigma 1
+Hybrid CMA restart 889; sigma 0.2
+Hybrid CMA restart 890; sigma 0.5
+progress 1780021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 891; sigma 1
+Hybrid CMA restart 892; sigma 0.2
+progress 1785021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1516; temperature 0.0001779
+Hybrid CMA restart 893; sigma 0.5
+Hybrid CMA restart 894; sigma 1
+Hybrid CMA restart 895; sigma 0.2
+progress 1790021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 896; sigma 0.5
+Hybrid CMA restart 897; sigma 1
+progress 1795021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2874; temperature 0.0001779
+Hybrid CMA restart 898; sigma 0.2
+Hybrid CMA restart 899; sigma 0.5
+Hybrid CMA restart 900; sigma 1
+progress 1800021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 901; sigma 0.2
+Hybrid CMA restart 902; sigma 0.5
+progress 1805021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1851; temperature 0.0001779
+Hybrid CMA restart 903; sigma 1
+Hybrid CMA restart 904; sigma 0.2
+Hybrid CMA restart 905; sigma 0.5
+progress 1810021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 906; sigma 1
+Hybrid CMA restart 907; sigma 0.2
+progress 1815021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1499; temperature 0.0001779
+Hybrid CMA restart 908; sigma 0.5
+Hybrid CMA restart 909; sigma 1
+Hybrid CMA restart 910; sigma 0.2
+progress 1820021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 911; sigma 0.5
+Hybrid CMA restart 912; sigma 1
+progress 1825021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2867; temperature 0.0001779
+Hybrid CMA restart 913; sigma 0.2
+Hybrid CMA restart 914; sigma 0.5
+Hybrid CMA restart 915; sigma 1
+progress 1830021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 916; sigma 0.2
+Hybrid CMA restart 917; sigma 0.5
+progress 1835021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.188; temperature 0.0001779
+Hybrid CMA restart 918; sigma 1
+Hybrid CMA restart 919; sigma 0.2
+Hybrid CMA restart 920; sigma 0.5
+progress 1840021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 921; sigma 1
+Hybrid CMA restart 922; sigma 0.2
+progress 1845021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1492; temperature 0.0001779
+Hybrid CMA restart 923; sigma 0.5
+Hybrid CMA restart 924; sigma 1
+Hybrid CMA restart 925; sigma 0.2
+progress 1850021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 926; sigma 0.5
+Hybrid CMA restart 927; sigma 1
+progress 1855021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2889; temperature 0.0001779
+Hybrid CMA restart 928; sigma 0.2
+Hybrid CMA restart 929; sigma 0.5
+Hybrid CMA restart 930; sigma 1
+progress 1860021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 931; sigma 0.2
+Hybrid CMA restart 932; sigma 0.5
+progress 1865021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1839; temperature 0.0001779
+Hybrid CMA restart 933; sigma 1
+Hybrid CMA restart 934; sigma 0.2
+Hybrid CMA restart 935; sigma 0.5
+progress 1870021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 936; sigma 1
+Hybrid CMA restart 937; sigma 0.2
+progress 1875021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1482; temperature 0.0001779
+Hybrid CMA restart 938; sigma 0.5
+Hybrid CMA restart 939; sigma 1
+Hybrid CMA restart 940; sigma 0.2
+progress 1880021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 941; sigma 0.5
+Hybrid CMA restart 942; sigma 1
+progress 1885021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2885; temperature 0.0001779
+Hybrid CMA restart 943; sigma 0.2
+Hybrid CMA restart 944; sigma 0.5
+Hybrid CMA restart 945; sigma 1
+progress 1890021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 946; sigma 0.2
+Hybrid CMA restart 947; sigma 0.5
+progress 1895021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1852; temperature 0.0001779
+Hybrid CMA restart 948; sigma 1
+Hybrid CMA restart 949; sigma 0.2
+Hybrid CMA restart 950; sigma 0.5
+progress 1900021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 951; sigma 1
+Hybrid CMA restart 952; sigma 0.2
+progress 1905021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1468; temperature 0.0001779
+Hybrid CMA restart 953; sigma 0.5
+Hybrid CMA restart 954; sigma 1
+Hybrid CMA restart 955; sigma 0.2
+progress 1910021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 956; sigma 0.5
+Hybrid CMA restart 957; sigma 1
+progress 1915021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2874; temperature 0.0001779
+Hybrid CMA restart 958; sigma 0.2
+Hybrid CMA restart 959; sigma 0.5
+Hybrid CMA restart 960; sigma 1
+progress 1920021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 961; sigma 0.2
+Hybrid CMA restart 962; sigma 0.5
+progress 1925021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1857; temperature 0.0001779
+Hybrid CMA restart 963; sigma 1
+Hybrid CMA restart 964; sigma 0.2
+Hybrid CMA restart 965; sigma 0.5
+progress 1930021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 966; sigma 1
+Hybrid CMA restart 967; sigma 0.2
+progress 1935021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1502; temperature 0.0001779
+Hybrid CMA restart 968; sigma 0.5
+Hybrid CMA restart 969; sigma 1
+Hybrid CMA restart 970; sigma 0.2
+progress 1940021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 971; sigma 0.5
+Hybrid CMA restart 972; sigma 1
+progress 1945021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2857; temperature 0.0001779
+Hybrid CMA restart 973; sigma 0.2
+Hybrid CMA restart 974; sigma 0.5
+Hybrid CMA restart 975; sigma 1
+progress 1950021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 976; sigma 0.2
+Hybrid CMA restart 977; sigma 0.5
+progress 1955021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1846; temperature 0.0001779
+Hybrid CMA restart 978; sigma 1
+Hybrid CMA restart 979; sigma 0.2
+Hybrid CMA restart 980; sigma 0.5
+progress 1960021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 981; sigma 1
+Hybrid CMA restart 982; sigma 0.2
+progress 1965021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.148; temperature 0.0001779
+Hybrid CMA restart 983; sigma 0.5
+Hybrid CMA restart 984; sigma 1
+Hybrid CMA restart 985; sigma 0.2
+progress 1970021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2; temperature 5.875e-05
+Hybrid CMA restart 986; sigma 0.5
+Hybrid CMA restart 987; sigma 1
+progress 1975021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.2876; temperature 0.0001779
+Hybrid CMA restart 988; sigma 0.2
+Hybrid CMA restart 989; sigma 0.5
+Hybrid CMA restart 990; sigma 1
+progress 1980021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 1; temperature 5.875e-05
+Hybrid CMA restart 991; sigma 0.2
+Hybrid CMA restart 992; sigma 0.5
+progress 1985021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.1881; temperature 0.0001779
+Hybrid CMA restart 993; sigma 1
+Hybrid CMA restart 994; sigma 0.2
+Hybrid CMA restart 995; sigma 0.5
+progress 1990021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.5; temperature 5.875e-05
+Hybrid CMA restart 996; sigma 1
+Hybrid CMA restart 997; sigma 0.2
+progress 1995021/5000000; best fitness -1.91017251636; population best -1.91017251636; sigma 0.151; temperature 0.0001779
+Hybrid CMA restart 998; sigma 0.5
+
+Interrupted by user before this segment completed.
