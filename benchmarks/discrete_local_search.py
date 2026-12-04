@@ -23,6 +23,321 @@ class MoveEvaluation:
         return float(self.observation_scores.sum())
 
 
+def move_rank_key(evaluation):
+    return evaluation.fitness, -evaluation.secondary_score
+
+
+def update_global_incumbent(best_candidate, best_fitness, candidate, fitness):
+    if fitness >= best_fitness:
+        return best_candidate, best_fitness
+    return np.asarray(candidate, dtype=np.float64).copy(), float(fitness)
+
+
+def promote_verified_improvement(
+    candidate,
+    proposed_fitness,
+    incumbent_fitness,
+    *,
+    verify,
+    promote,
+    save_checkpoint,
+):
+    """Verify and persist a strict global improvement before returning it."""
+    if not np.isfinite(proposed_fitness) or proposed_fitness >= incumbent_fitness:
+        return None
+
+    candidate = np.asarray(candidate, dtype=np.float64).copy()
+    verified_fitness = float(verify(candidate, float(proposed_fitness)))
+    if not np.isfinite(verified_fitness) or not np.isclose(
+        verified_fitness, proposed_fitness, rtol=1e-10, atol=1e-12
+    ):
+        raise RuntimeError(
+            "A proposed global best failed official CPU verification."
+        )
+    if verified_fitness >= incumbent_fitness:
+        return None
+
+    promote(candidate, verified_fitness)
+    save_checkpoint(candidate, verified_fitness)
+    return verified_fitness
+
+
+def _canonical_cell_rows(cells):
+    rows = np.asarray(cells, dtype=np.uint8).transpose(1, 0, 2).reshape(
+        len(cells[0]), -1
+    )
+    keys = tuple(rows[:, column] for column in range(rows.shape[1] - 1, -1, -1))
+    return rows[np.lexsort(keys)]
+
+
+def _formation_cell_distance(left, right):
+    different = left != right
+    changed_rows = int(np.count_nonzero(np.any(different, axis=1)))
+    cell_fraction = float(np.count_nonzero(different) / different.size)
+    return changed_rows, cell_fraction
+
+
+@dataclass(frozen=True)
+class ArchiveEntry:
+    candidate: np.ndarray
+    fitness: float
+    observation_scores: np.ndarray
+    signature: bytes
+    canonical_rows: np.ndarray
+
+    @property
+    def secondary_score(self):
+        return float(self.observation_scores.sum())
+
+
+class FormationArchive:
+    """Keep promising, structurally distinct complete formations."""
+
+    def __init__(self, capacity, n_sat):
+        if type(capacity) is not int or capacity < 1:
+            raise ValueError("Archive capacity must be a positive integer.")
+        if type(n_sat) is not int or n_sat < 1:
+            raise ValueError("Satellite count must be a positive integer.")
+        self.capacity = capacity
+        self.n_sat = n_sat
+        self.items = []
+
+    def add(self, candidate, fitness, observation_scores, formation):
+        candidate = np.asarray(candidate, dtype=np.float64).copy()
+        cells = formation._cells_for_states(
+            candidate.reshape(6, self.n_sat).T
+        )
+        signature = formation._signature(cells)
+        entry = ArchiveEntry(
+            candidate,
+            float(fitness),
+            np.asarray(observation_scores, dtype=np.float64).copy(),
+            signature,
+            _canonical_cell_rows(cells),
+        )
+        for index, existing in enumerate(self.items):
+            if existing.signature == signature:
+                if (entry.fitness, -entry.secondary_score) < (
+                    existing.fitness, -existing.secondary_score
+                ):
+                    self.items[index] = entry
+                return
+
+        candidates = sorted(
+            self.items + [entry],
+            key=lambda item: (item.fitness, -item.secondary_score),
+        )
+        candidates = candidates[: max(self.capacity * 3, self.capacity)]
+        selected = [candidates.pop(0)]
+        while candidates and len(selected) < self.capacity:
+            index = max(
+                range(len(candidates)),
+                key=lambda item_index: (
+                    min(
+                        _formation_cell_distance(
+                            candidates[item_index].canonical_rows,
+                            chosen.canonical_rows,
+                        )
+                        for chosen in selected
+                    ),
+                    -candidates[item_index].fitness,
+                    candidates[item_index].secondary_score,
+                ),
+            )
+            selected.append(candidates.pop(index))
+        self.items = selected
+
+    def add_move(self, evaluation, formation):
+        candidate, _, _ = formation.prepare_replacements(
+            evaluation.replacements
+        )
+        self.add(
+            candidate,
+            evaluation.fitness,
+            evaluation.observation_scores,
+            formation,
+        )
+
+    def choose_restart(self, current_signature, recent_signatures, rng):
+        if not self.items:
+            return None
+        recent = set(recent_signatures)
+        eligible = [
+            item
+            for item in self.items
+            if item.signature != current_signature and item.signature not in recent
+        ]
+        if not eligible:
+            eligible = [
+                item for item in self.items if item.signature != current_signature
+            ]
+        if not eligible:
+            return self.items[0]
+
+        current = next(
+            (item for item in self.items if item.signature == current_signature),
+            None,
+        )
+        if current is None:
+            current_rows = eligible[0].canonical_rows
+        else:
+            current_rows = current.canonical_rows
+        ranked = sorted(
+            eligible,
+            key=lambda item: (
+                _formation_cell_distance(item.canonical_rows, current_rows),
+                -item.fitness,
+                item.secondary_score,
+            ),
+            reverse=True,
+        )
+        return ranked[int(rng.integers(min(3, len(ranked))))]
+
+    def diversity_summary(self):
+        if len(self.items) < 2:
+            return {"formations": len(self.items), "mean_changed_rows": 0.0}
+        distances = [
+            _formation_cell_distance(left.canonical_rows, right.canonical_rows)[0]
+            for index, left in enumerate(self.items)
+            for right in self.items[index + 1 :]
+        ]
+        return {
+            "formations": len(self.items),
+            "mean_changed_rows": float(np.mean(distances)),
+        }
+
+
+def select_diverse_beam(evaluations, formation, width):
+    if type(width) is not int or width < 1:
+        raise ValueError("Beam width must be a positive integer.")
+
+    unique = {}
+    for evaluation in evaluations:
+        candidate, replacements, signature = formation.prepare_replacements(
+            evaluation.replacements
+        )
+        if signature not in unique:
+            cells = formation._cells_for_states(
+                candidate.reshape(6, formation.n_sat).T
+            )
+            unique[signature] = (evaluation, _canonical_cell_rows(cells))
+
+    ranked = sorted(unique.values(), key=lambda item: move_rank_key(item[0]))
+    if len(ranked) <= width:
+        return [evaluation for evaluation, _ in ranked]
+
+    pool = ranked[: min(len(ranked), width * 4)]
+    selected = [pool.pop(0)]
+    while pool and len(selected) < width:
+        best_index = max(
+            range(len(pool)),
+            key=lambda index: (
+                min(
+                    _formation_cell_distance(pool[index][1], chosen[1])
+                    for chosen in selected
+                ),
+                tuple(-value for value in move_rank_key(pool[index][0])),
+            ),
+        )
+        selected.append(pool.pop(best_index))
+    return [evaluation for evaluation, _ in selected]
+
+
+def _compound_specs_for_beam(
+    beam, actions_by_satellite, formation, satellite_order, limit
+):
+    per_parent = []
+    seen = set()
+    for parent in beam:
+        used_satellites = {
+            int(satellite) for satellite, _ in parent.replacements
+        }
+        specs = []
+        for satellite in satellite_order:
+            satellite = int(satellite)
+            if satellite in used_satellites:
+                continue
+            for action in actions_by_satellite.get(satellite, ()):
+                replacements = parent.replacements + action.replacements
+                candidate, normalized, signature = formation.prepare_replacements(
+                    replacements
+                )
+                if signature in seen:
+                    continue
+                seen.add(signature)
+                specs.append(normalized)
+        per_parent.append(specs)
+
+    selected = []
+    depth = 0
+    while len(selected) < limit:
+        added = False
+        for specs in per_parent:
+            if depth < len(specs):
+                selected.append(specs[depth])
+                added = True
+                if len(selected) == limit:
+                    break
+        if not added:
+            break
+        depth += 1
+    return selected
+
+
+def coordinated_beam_search(
+    singles,
+    actions_by_satellite,
+    formation,
+    score_moves,
+    *,
+    beam_width,
+    candidate_limit,
+    max_arity,
+    compound_limit,
+    satellite_order,
+):
+    """Score coordinated replacements in bounded, diverse breadth-first layers."""
+    for name, value in (
+        ("candidate_limit", candidate_limit),
+        ("max_arity", max_arity),
+        ("compound_limit", compound_limit),
+    ):
+        if type(value) is not int or value < 1:
+            raise ValueError(f"{name} must be a positive integer.")
+    if max_arity < 2:
+        raise ValueError("max_arity must be at least two.")
+
+    retained_actions = {
+        int(satellite): sorted(actions, key=move_rank_key)[:candidate_limit]
+        for satellite, actions in actions_by_satellite.items()
+    }
+    beam = select_diverse_beam(singles, formation, beam_width)
+    if not beam:
+        return []
+
+    compound_results = []
+    layer_limit = max(1, compound_limit // (max_arity - 1))
+    for _ in range(2, max_arity + 1):
+        remaining = compound_limit - len(compound_results)
+        if remaining <= 0:
+            break
+        specs = _compound_specs_for_beam(
+            beam,
+            retained_actions,
+            formation,
+            satellite_order,
+            min(layer_limit, remaining),
+        )
+        if not specs:
+            break
+        layer_results = score_moves(specs)
+        compound_results.extend(layer_results)
+        beam = select_diverse_beam(layer_results, formation, beam_width)
+        if not beam:
+            break
+    return compound_results
+
+
 def save_best_checkpoint(
     path,
     case_id,
@@ -549,23 +864,44 @@ def make_coverage_guided_actions(
                 dtype=np.int32,
             )
             gains[tuple(old_point)] = 0
-            for target in np.argwhere(occupancy == 0):
-                forward = occupied - target
-                backward = target - occupied
+            targets = np.argwhere(occupancy == 0)
+            if len(targets):
+                # Score every empty target cell together. The former per-cell
+                # np.unique loop made candidate generation CPU-bound even when
+                # the batched exact scorer was running on the GPU.
+                forward = occupied[None, :, :] - targets[:, None, :]
                 differences = np.concatenate(
-                    (forward, backward, np.zeros((1, 2), dtype=np.int16)),
-                    axis=0,
+                    (
+                        forward,
+                        -forward,
+                        np.zeros((len(targets), 1, 2), dtype=np.int16),
+                    ),
+                    axis=1,
                 )
                 offset = formation.grid_size - 1
                 flat_indices = (
-                    (differences[:, 0] + offset) * formation.difference_size
-                    + differences[:, 1]
+                    (differences[..., 0] + offset)
+                    * formation.difference_size
+                    + differences[..., 1]
                     + offset
                 )
-                new_count = np.unique(
-                    flat_indices[~base_mask.ravel()[flat_indices]]
-                ).size
-                gains[tuple(target)] += new_count
+                missing = ~base_mask.ravel()[flat_indices]
+                sentinel = formation.difference_size**2
+                ordered = np.sort(
+                    np.where(missing, flat_indices, sentinel), axis=1
+                )
+                is_new = ordered < sentinel
+                first_or_distinct = np.concatenate(
+                    (
+                        np.ones((len(targets), 1), dtype=bool),
+                        ordered[:, 1:] != ordered[:, :-1],
+                    ),
+                    axis=1,
+                )
+                new_counts = np.count_nonzero(
+                    is_new & first_or_distinct, axis=1
+                )
+                gains[targets[:, 0], targets[:, 1]] += new_counts
             projected_gains.append(gains)
 
         total_gain = (
@@ -601,3 +937,96 @@ def make_coverage_guided_actions(
             if len(actions) - initial_count >= target_limit:
                 break
     return actions
+
+
+def make_satellite_actions(
+    formation,
+    satellite,
+    mutation_map,
+    rng,
+    *,
+    candidate_limit,
+    lp_models=None,
+    lp_candidates_per_satellite=1,
+):
+    """Combine distinct geometry, coverage, and LP-feasible satellite moves."""
+    if type(candidate_limit) is not int or candidate_limit < 1:
+        raise ValueError("candidate_limit must be a positive integer.")
+    if (
+        type(lp_candidates_per_satellite) is not int
+        or lp_candidates_per_satellite < 0
+    ):
+        raise ValueError("lp_candidates_per_satellite must be a non-negative integer.")
+
+    satellite = int(satellite)
+    generation_limit = candidate_limit * 2
+    coverage = make_coverage_guided_actions(
+        formation, satellite, mutation_map, rng, target_limit=generation_limit
+    )
+    boundaries = make_boundary_actions(
+        formation, satellite, mutation_map, rng
+    )
+    seen = {formation.cells[:, satellite, :].tobytes()}
+    actions = []
+
+    def add_action(state, replace_last=False):
+        state = formation.constrain_state(satellite, state)
+        cells = formation._cells_for_state(state)
+        signature = cells.tobytes()
+        if signature in seen:
+            return False
+        if len(actions) >= generation_limit:
+            if not replace_last:
+                return False
+            actions.pop()
+        seen.add(signature)
+        actions.append(state)
+        return True
+
+    for index in range(max(len(coverage), len(boundaries))):
+        if index < len(coverage):
+            add_action(coverage[index])
+        if index < len(boundaries):
+            add_action(boundaries[index])
+        if len(actions) >= generation_limit:
+            break
+
+    if lp_models and lp_candidates_per_satellite:
+        observations = np.argsort(formation.observation_scores, kind="stable")
+        current_cells = formation.cells[:, satellite, :]
+        lp_added = 0
+        lp_attempts = 0
+        for observation in observations:
+            if lp_attempts >= lp_candidates_per_satellite:
+                break
+            model = lp_models[int(observation)]
+            tried_cells = set()
+            for state in coverage + boundaries:
+                target = formation._cells_for_state(state)[observation]
+                target_tuple = tuple(int(value) for value in target)
+                if (
+                    target_tuple
+                    == tuple(int(value) for value in current_cells[observation])
+                    or target_tuple in tried_cells
+                ):
+                    continue
+                tried_cells.add(target_tuple)
+                protected = {
+                    epoch: tuple(int(value) for value in current_cells[epoch])
+                    for epoch in range(formation.n_observations)
+                    if epoch != int(observation)
+                }
+                model.protect_cells(protected)
+                feasible = model.solve(
+                    target_tuple, formation.states[satellite].tolist()
+                )
+                lp_attempts += 1
+                if feasible is None:
+                    break
+                if add_action(feasible, replace_last=True):
+                    lp_added += 1
+                break
+            if lp_added >= lp_candidates_per_satellite:
+                break
+
+    return actions[:generation_limit]

@@ -1,10 +1,13 @@
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
 from benchmarks.run_coordinate_search import (
     RANDOM_RESTART_EVERY,
+    boundary_checkpoint_matches,
     evaluations_until_random_restart,
     make_partial_random_restart_candidate,
     propose_boundary_candidates,
@@ -12,6 +15,16 @@ from benchmarks.run_coordinate_search import (
 
 
 class CoordinateRestartTests(unittest.TestCase):
+    def test_boundary_checkpoint_identity_rejects_stale_seed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "checkpoint.npz"
+            np.savez(path, case_id="hard", seed=239817)
+
+            with np.load(path, allow_pickle=False) as saved:
+                self.assertTrue(boundary_checkpoint_matches(saved, "hard", 239817))
+                self.assertFalse(boundary_checkpoint_matches(saved, "hard", 240927))
+                self.assertFalse(boundary_checkpoint_matches(saved, "medium", 239817))
+
     def test_restart_count_is_based_on_stagnant_evaluations(self):
         self.assertEqual(evaluations_until_random_restart(0), RANDOM_RESTART_EVERY)
         self.assertEqual(evaluations_until_random_restart(999_999), 1)

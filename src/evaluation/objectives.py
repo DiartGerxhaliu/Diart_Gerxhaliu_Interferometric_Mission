@@ -57,8 +57,13 @@ def aggregate_objective(scores, aggregation):
     return -float(values.max() if aggregation == "max" else values.min())
 
 
-def cpu_objective(x, udp, aggregation="max"):
-    """Evaluate with requested aggregation; min can directly use ESA's UDP."""
+def cpu_objective(x, udp, aggregation="min"):
+    """Default to the shipped ESA evaluator's min-by-observation objective.
+
+    The ESA challenge README states a max aggregation, but the live hard-case
+    evaluator returns ``-min(fill_factor)``. Pass ``aggregation="max"`` only
+    when explicitly comparing against the README formula.
+    """
     if aggregation == "min":
         return float(udp.fitness(np.asarray(x, dtype=np.float64).tolist())[0])
     return aggregate_objective(observation_scores(x, udp), aggregation)

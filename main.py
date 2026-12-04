@@ -14,6 +14,7 @@ import numpy as np
 
 from benchmarks.adaptive_scheduler import (
     load_state as load_auto_budget_state,
+    recovery_configuration as auto_recovery_configuration,
     record_segment as record_auto_segment,
     recommended_budget as recommended_auto_budget,
     save_state as save_auto_budget_state,
@@ -32,10 +33,16 @@ ALGORITHMS = (
     "coordinate-search",
     "de",
     "genetic",
+    "balanced-genetic",
+    "satellite-grid-sweep",
     "hybrid",
     "heuristic",
     "lp-grid",
     "multisat-grid",
+    "alns",
+    "autonomous-hybrid",
+    "cell-basin",
+    "fcmaes-bite",
 )
 DEFAULT_ALGORITHMS = {
     "easy": "coordinate-search",
@@ -47,7 +54,8 @@ SEARCH_CYCLES = {
         "coordinate-search",
         "de",
         "genetic",
-        "hybrid",
+        "balanced-genetic",
+        "satellite-grid-sweep",
         "heuristic",
         "lp-grid",
         "multisat-grid",
@@ -56,16 +64,19 @@ SEARCH_CYCLES = {
         "de",
         "coordinate-search",
         "genetic",
-        "hybrid",
+        "balanced-genetic",
+        "satellite-grid-sweep",
         "heuristic",
         "lp-grid",
         "multisat-grid",
     ),
     "hard": (
         "de",
+        "fcmaes-bite",
         "coordinate-search",
         "genetic",
-        "hybrid",
+        "balanced-genetic",
+        "satellite-grid-sweep",
         "heuristic",
         "lp-grid",
         "multisat-grid",
@@ -89,7 +100,7 @@ def parse_args():
         choices=("auto",) + ALGORITHMS,
         default="auto",
         help=(
-            "auto rotates through all case algorithms each segment"
+            "auto rotates through the configured case algorithms each segment"
         ),
     )
     parser.add_argument("--batch-size", type=int, default=2048)
@@ -108,6 +119,12 @@ def parse_args():
         help="keep the default per-algorithm budgets unchanged in auto mode",
     )
     parser.add_argument(
+        "--recovery-stage-cycles",
+        type=int,
+        default=3,
+        help="stagnant complete auto cycles per recovery stage",
+    )
+    parser.add_argument(
         "--shared-archive",
         action="store_true",
         help="share a diverse candidate archive across population-search segments",
@@ -115,6 +132,25 @@ def parse_args():
     parser.add_argument("--lp-limit", type=int, default=50_000)
     parser.add_argument("--lp-improvements", type=int, default=1)
     parser.add_argument("--lp-epsilon", type=float, default=1e-5)
+    parser.add_argument("--multisat-beam-width", type=int, default=16)
+    parser.add_argument("--multisat-candidate-limit", type=int, default=6)
+    parser.add_argument("--multisat-compound-limit", type=int, default=1024)
+    parser.add_argument("--multisat-max-move-arity", type=int, default=3)
+    parser.add_argument(
+        "--multisat-lp-candidates-per-satellite", type=int, default=1
+    )
+    parser.add_argument("--alns-candidate-count", type=int, default=512)
+    parser.add_argument("--alns-alternatives-per-satellite", type=int, default=12)
+    parser.add_argument("--alns-greedy-fraction", type=float, default=0.6)
+    parser.add_argument("--alns-minimum-destroy-size", type=int, default=3)
+    parser.add_argument("--alns-maximum-destroy-size", type=int, default=16)
+    parser.add_argument("--alns-initial-temperature", type=float, default=None)
+    parser.add_argument("--alns-cooling-rate", type=float, default=0.995)
+    parser.add_argument("--alns-stagnation-threshold", type=int, default=50)
+    parser.add_argument("--alns-elite-archive-size", type=int, default=12)
+    parser.add_argument("--alns-checkpoint-every", type=int, default=25)
+    parser.add_argument("--alns-lp-candidates-per-satellite", type=int, default=1)
+    parser.add_argument("--alns-resume", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument(
         "--target-score",
@@ -138,6 +174,12 @@ def parse_args():
         type=float,
         default=0.35,
         help="genetic selection temperature",
+    )
+    parser.add_argument(
+        "--balanced-weight",
+        type=float,
+        default=0.25,
+        help="balanced-genetic only: weight mean observation quality during population selection",
     )
     parser.add_argument("--checkpoint-every", type=int, default=25)
     parser.add_argument(
@@ -182,6 +224,8 @@ def starting_search_score(case_id, algorithm):
 
 def next_search_algorithm(case_id, current_algorithm):
     cycle = SEARCH_CYCLES[case_id]
+    if current_algorithm not in cycle:
+        return cycle[0]
     return cycle[(cycle.index(current_algorithm) + 1) % len(cycle)]
 
 
@@ -203,10 +247,23 @@ def validate_auto_dependencies(args):
             "Auto includes lp-grid, which requires GLOP from OR-Tools. "
             "Install it with: python -m pip install -r requirements-lp.txt"
         )
+    if args.algorithm == "auto" and "fcmaes-bite" in SEARCH_CYCLES[args.case]:
+        try:
+            import fcmaes  # noqa: F401
+        except ImportError as exc:
+            raise SystemExit(
+                "Auto includes fcmaes-bite, which requires fcmaes. Install it with: "
+                "python -m pip install -r requirements-fcmaes.txt"
+            ) from exc
 
 
 def build_search_command(
-    args, algorithm=None, segment_number=1, budget_override=None
+    args,
+    algorithm=None,
+    segment_number=1,
+    budget_override=None,
+    recovery_stage=0,
+    recovery_strategy=None,
 ):
     selected_algorithm = algorithm or (
         DEFAULT_ALGORITHMS[args.case]
@@ -218,12 +275,25 @@ def build_search_command(
     coordinate_search = selected_algorithm == "coordinate-search"
     lp_grid_search = selected_algorithm == "lp-grid"
     multisat_grid_search = selected_algorithm == "multisat-grid"
+    greedy_de_search = selected_algorithm == "autonomous-hybrid"
+    balanced_genetic_search = selected_algorithm == "balanced-genetic"
+    satellite_grid_search = selected_algorithm == "satellite-grid-sweep"
+    cell_basin_search = selected_algorithm == "cell-basin"
+    alns_search = selected_algorithm == "alns"
+    fcmaes_bite_search = selected_algorithm == "fcmaes-bite"
     if args.rng_jump < 0:
         raise ValueError("rng-jump must be non-negative.")
     if args.iterations is not None and args.iterations <= 0:
         raise ValueError("iterations must be positive.")
     if (
-        (coordinate_search or lp_grid_search or multisat_grid_search)
+        (
+            coordinate_search
+            or lp_grid_search
+            or multisat_grid_search
+            or alns_search
+            or greedy_de_search
+            or cell_basin_search
+        )
         and args.algorithm != "auto"
         and (args.resume_rng is not None or args.rng_jump)
     ):
@@ -245,6 +315,10 @@ def build_search_command(
         budget = args.lp_limit
     elif multisat_grid_search:
         budget = 100_000
+    elif alns_search or greedy_de_search or cell_basin_search:
+        budget = 100_000
+    elif fcmaes_bite_search:
+        budget = 5_000_000
     elif args.algorithm == "auto":
         budget = 5_000_000
     else:
@@ -266,13 +340,32 @@ def build_search_command(
     if population_size is None:
         if args.case == "hard" and selected_algorithm == "de":
             population_size = 4096
+        elif args.case == "hard" and balanced_genetic_search:
+            population_size = 8192
         elif selected_algorithm == "hybrid":
             dimension = 6 * get_case(args.case)["n_sat"]
             population_size = default_population_size(dimension)
         else:
             population_size = 256
 
-    if coordinate_search:
+    if fcmaes_bite_search:
+        seed = args.seed if args.seed is not None else 20261213
+        seed += segment_number - 1
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_fcmaes_bite",
+            "--case",
+            args.case,
+            "--iterations",
+            str(budget),
+            "--seed",
+            str(seed),
+        ]
+        if args.target_score is not None:
+            command.extend(["--target-score", str(args.target_score)])
+    elif coordinate_search:
         checkpoint = CASE_RESULTS_DIR / f"{args.case}_boundary_checkpoint.npz"
         seed = args.seed
         if seed is None:
@@ -295,7 +388,10 @@ def build_search_command(
             "--checkpoint-every",
             str(args.checkpoint_every),
             "--anneal-temperature",
-            str(args.anneal_temperature),
+            str(
+                args.anneal_temperature
+                * (1.0 + 0.15 * recovery_stage)
+            ),
             "--skip-cpu-verification",
         ]
     elif lp_grid_search:
@@ -314,7 +410,12 @@ def build_search_command(
             "--improvements",
             str(args.lp_improvements),
             "--epsilon",
-            str(args.lp_epsilon),
+            str(
+                args.lp_epsilon
+                / {"wide": 1, "basin": 2, "satellite": 4}.get(
+                    recovery_strategy, 1
+                )
+            ),
             "--output",
             str(output_path),
             "--promote",
@@ -322,7 +423,18 @@ def build_search_command(
         if args.target_score is not None:
             command.append(f"--target-score={args.target_score}")
     elif multisat_grid_search:
-        seed = (args.seed if args.seed is not None else 239817) + segment_number - 1
+        strategy_offset = {
+            "wide": 101,
+            "basin": 211,
+            "satellite": 307,
+        }.get(recovery_strategy, 0)
+        seed = (
+            (args.seed if args.seed is not None else 239817)
+            + segment_number
+            - 1
+            + recovery_stage * 1009
+            + strategy_offset
+        )
         output_path = RESULTS_DIR / "experiments" / (
             f"{args.case}_multisat_grid_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}_"
             f"seed{seed}.npz"
@@ -343,7 +455,110 @@ def build_search_command(
             "--output",
             str(output_path),
             "--promote",
+            "--beam-width",
+            str(args.multisat_beam_width),
+            "--candidate-limit",
+            str(args.multisat_candidate_limit),
+            "--compound-limit",
+            str(args.multisat_compound_limit),
+            "--max-move-arity",
+            str(args.multisat_max_move_arity),
+            "--lp-candidates-per-satellite",
+            str(args.multisat_lp_candidates_per_satellite),
         ]
+        if args.target_score is not None:
+            command.append(f"--target-score={args.target_score}")
+    elif greedy_de_search:
+        command = [sys.executable, "-u", "-m", "benchmarks.run_greedy_de", "--case", args.case, "--seed", str(args.seed if args.seed is not None else 239817)]
+    elif cell_basin_search:
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_cell_basin",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--batch-size",
+            str(min(512, max(1, args.batch_size))),
+            "--seed",
+            str(args.seed if args.seed is not None else 239817),
+            "--checkpoint-every",
+            str(max(1_000, args.checkpoint_every)),
+            "--stagnation-evaluations",
+            "500000",
+        ]
+        if args.target_score is not None:
+            command.append(f"--target-score={args.target_score}")
+        if segment_number > 1:
+            command.append("--resume")
+    elif satellite_grid_search:
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_satellite_grid_sweep",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--batch-size",
+            str(args.batch_size),
+            "--seed",
+            str(args.seed if args.seed is not None else 239817),
+            "--target-score",
+            str(args.target_score if args.target_score is not None else -1.6),
+            "--resume",
+        ]
+    elif alns_search:
+        resume_path = getattr(args, "alns_resume", None)
+        if resume_path is not None and args.iterations is None:
+            from benchmarks.alns_search import read_checkpoint
+
+            _, saved_metadata = read_checkpoint(resume_path)
+            budget = int(saved_metadata["evaluation_budget"])
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_alns",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--batch-size",
+            str(args.batch_size),
+            "--candidate-count",
+            str(getattr(args, "alns_candidate_count", 512)),
+            "--alternatives-per-satellite",
+            str(getattr(args, "alns_alternatives_per_satellite", 12)),
+            "--greedy-fraction",
+            str(getattr(args, "alns_greedy_fraction", 0.6)),
+            "--minimum-destroy-size",
+            str(getattr(args, "alns_minimum_destroy_size", 3)),
+            "--maximum-destroy-size",
+            str(getattr(args, "alns_maximum_destroy_size", 16)),
+            "--cooling-rate",
+            str(getattr(args, "alns_cooling_rate", 0.995)),
+            "--stagnation-threshold",
+            str(getattr(args, "alns_stagnation_threshold", 50)),
+            "--elite-archive-size",
+            str(getattr(args, "alns_elite_archive_size", 12)),
+            "--checkpoint-every",
+            str(getattr(args, "alns_checkpoint_every", 25)),
+            "--lp-candidates-per-satellite",
+            str(getattr(args, "alns_lp_candidates_per_satellite", 1)),
+            "--promote",
+        ]
+        if args.alns_initial_temperature is not None:
+            command.extend(
+                ["--initial-temperature", str(args.alns_initial_temperature)]
+            )
+        if args.seed is not None and resume_path is None:
+            command.extend(["--seed", str(args.seed)])
+        if resume_path is not None:
+            command.extend(["--resume", str(resume_path)])
         if args.target_score is not None:
             command.append(f"--target-score={args.target_score}")
     else:
@@ -378,7 +593,7 @@ def build_search_command(
             "--population-size",
             str(population_size),
             "--algorithm",
-            selected_algorithm,
+            "genetic" if balanced_genetic_search else selected_algorithm,
             "--seed",
             str(seed),
             "--velocity-bound",
@@ -389,6 +604,19 @@ def build_search_command(
             str(args.temperature),
             "--skip-cpu-verification",
         ]
+        if balanced_genetic_search:
+            if not 0.0 <= args.balanced_weight < 1.0:
+                raise ValueError("balanced-weight must be in [0, 1).")
+            command.extend(["--balanced-weight", str(args.balanced_weight)])
+        if recovery_stage:
+            command.extend(
+                [
+                    "--recovery-stage",
+                    str(recovery_stage),
+                    "--recovery-strategy",
+                    recovery_strategy or "wide",
+                ]
+            )
         if resume_rng is not None and resume_rng.is_file():
             command.extend(["--resume-rng", str(resume_rng)])
         if args.target_score is not None:
@@ -416,6 +644,10 @@ def command_budget(command, algorithm):
         "coordinate-search": "--evaluations",
         "lp-grid": "--lp-limit",
         "multisat-grid": "--evaluations",
+        "alns": "--evaluations",
+        "autonomous-hybrid": "--evaluations",
+        "cell-basin": "--evaluations",
+        "satellite-grid-sweep": "--evaluations",
     }.get(algorithm, "--iterations")
     return int(command[command.index(option) + 1])
 
@@ -426,13 +658,33 @@ def evaluations_from_log(log_path, algorithm, fallback):
         matches = re.findall(r"LP calls ([0-9,]+)", text)
     elif algorithm == "multisat-grid":
         matches = re.findall(r"evaluations ([0-9,]+)", text)
+    elif algorithm == "alns":
+        matches = re.findall(
+            r"(?:([0-9,]+)/[0-9,]+|ALNS complete:.*?([0-9,]+)) "
+            r"unique full-objective evaluations",
+            text,
+        )
+    elif algorithm == "cell-basin":
+        matches = re.findall(
+            r"(?:progress |complete; exact evaluations=)([0-9,]+)",
+            text,
+        )
+    elif algorithm == "satellite-grid-sweep":
+        matches = re.findall(
+            r"(?:progress evals=|segment complete; evaluations=)([0-9,]+)",
+            text,
+        )
     elif algorithm == "coordinate-search":
         matches = re.findall(r"progress ([0-9,]+)/[0-9,]+", text)
     else:
         matches = re.findall(r"^Evaluations: ([0-9,]+)$", text, re.MULTILINE)
     if not matches:
         return fallback
-    return max(int(value.replace(",", "")) for value in matches)
+    if matches and isinstance(matches[0], tuple):
+        values = (value for match in matches for value in match if value)
+    else:
+        values = iter(matches)
+    return max(int(value.replace(",", "")) for value in values)
 
 
 def run_search_and_log(command, case_id, algorithm, segment_number):
@@ -478,7 +730,11 @@ def run_search_and_log(command, case_id, algorithm, segment_number):
             log.write("\nInterrupted by user before this segment completed.\n")
             log.flush()
             try:
-                timeout = 60 if algorithm in ("lp-grid", "multisat-grid") else 10
+                timeout = (
+                    60
+                    if algorithm in ("lp-grid", "multisat-grid", "alns")
+                    else 10
+                )
                 process.wait(timeout=timeout)
             except subprocess.TimeoutExpired:
                 if algorithm == "multisat-grid":
@@ -620,15 +876,18 @@ def main():
         if args.algorithm == "auto"
         else args.algorithm
     )
+    auto_mode = args.algorithm == "auto"
     adaptive_budgets = (
-        args.algorithm == "auto"
+        auto_mode
         and args.iterations is None
         and not args.fixed_auto_budgets
     )
     auto_budget_state = None
     base_budgets = {}
     budget_state_path = CASE_RESULTS_DIR / f"{args.case}_auto_budget_state.json"
-    if adaptive_budgets:
+    if auto_mode:
+        if args.recovery_stage_cycles <= 0:
+            raise SystemExit("--recovery-stage-cycles must be positive.")
         for algorithm in SEARCH_CYCLES[args.case]:
             base_command = build_search_command(args, algorithm, segment_number=1)
             base_budgets[algorithm] = command_budget(base_command, algorithm)
@@ -652,12 +911,27 @@ def main():
                     active_algorithm,
                     base_budgets[active_algorithm],
                 )
+            recovery_stage, recovery_strategy = (0, None)
+            if auto_mode:
+                recovery_stage, recovery_strategy = auto_recovery_configuration(
+                    auto_budget_state, args.recovery_stage_cycles
+                )
             command = build_search_command(
                 args,
                 active_algorithm,
                 segment_number=segment_number,
                 budget_override=budget_override,
+                recovery_stage=recovery_stage,
+                recovery_strategy=recovery_strategy,
             )
+            if recovery_stage:
+                print(
+                    f"Global recovery stage {recovery_stage}: "
+                    f"{recovery_strategy} diversification "
+                    f"after {auto_budget_state['global_stagnant_cycles']} "
+                    "stagnant complete cycles.",
+                    flush=True,
+                )
             if adaptive_budgets:
                 print(
                     f"Adaptive segment budget: {budget_override:,} "
@@ -671,23 +945,36 @@ def main():
             segment_result = run_search_and_log(
                 command, args.case, active_algorithm, segment_number
             )
-            if adaptive_budgets:
+            if auto_mode:
                 run_metrics = record_auto_segment(
                     auto_budget_state,
                     active_algorithm,
                     base_budget=base_budgets[active_algorithm],
-                    budget=budget_override,
+                    budget=budget_override or base_budgets[active_algorithm],
                     improved=segment_result["improved"],
                     score_before=segment_result["score_before"],
                     score_after=segment_result["score_after"],
                     evaluations=segment_result["evaluations"],
                     elapsed_seconds=segment_result["elapsed_seconds"],
+                    cycle_algorithms=SEARCH_CYCLES[args.case],
+                    recovery_stage_interval=args.recovery_stage_cycles,
+                    recovery_stage=recovery_stage,
+                    recovery_strategy=recovery_strategy,
                 )
                 save_auto_budget_state(budget_state_path, auto_budget_state)
                 throughput = (
                     run_metrics["evaluations"]
                     / max(run_metrics["elapsed_seconds"], 1e-12)
                 )
+                if run_metrics["global_cycle"] and run_metrics["global_cycle"]["completed"]:
+                    cycle_result = run_metrics["global_cycle"]
+                    print(
+                        f"Global cycle {cycle_result['cycle']} complete; "
+                        f"stagnant cycles: "
+                        f"{cycle_result['global_stagnant_cycles']}; "
+                        f"next recovery stage: {cycle_result['recovery_stage']}.",
+                        flush=True,
+                    )
                 print(
                     f"Next {active_algorithm} budget: "
                     f"{run_metrics['next_budget']:,}; stagnant segments: "

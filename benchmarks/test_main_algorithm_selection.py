@@ -8,6 +8,7 @@ import numpy as np
 from benchmarks.cma_es import default_population_size
 from main import (
     ALGORITHMS,
+    SEARCH_CYCLES,
     build_search_command,
     command_budget,
     evaluations_from_log,
@@ -28,11 +29,29 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             lp_limit=50_000,
             lp_improvements=1,
             lp_epsilon=1e-5,
+            multisat_beam_width=16,
+            multisat_candidate_limit=6,
+            multisat_compound_limit=1024,
+            multisat_max_move_arity=3,
+            multisat_lp_candidates_per_satellite=1,
+            alns_candidate_count=512,
+            alns_alternatives_per_satellite=12,
+            alns_greedy_fraction=0.6,
+            alns_minimum_destroy_size=3,
+            alns_maximum_destroy_size=16,
+            alns_initial_temperature=None,
+            alns_cooling_rate=0.995,
+            alns_stagnation_threshold=50,
+            alns_elite_archive_size=12,
+            alns_checkpoint_every=25,
+            alns_lp_candidates_per_satellite=1,
+            alns_resume=None,
             population_size=None,
             seed=42,
             velocity_bound=10.0,
             restart_after=100,
             temperature=0.35,
+            balanced_weight=0.25,
             target_score=None,
             anneal_temperature=0.005,
             checkpoint_every=25,
@@ -52,7 +71,6 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             "coordinate-search",
             "de",
             "genetic",
-            "hybrid",
             "heuristic",
         ):
             command = build_search_command(self.auto_args(), algorithm)
@@ -62,6 +80,27 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             self.assertEqual(
                 command[command.index(budget_argument) + 1], "5000000"
             )
+
+    def test_coordinate_recovery_keeps_checkpoint_seed_and_scales_annealing(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.seed = None
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / "hard_boundary_checkpoint.npz"
+            np.savez(checkpoint, case_id="hard", seed=239817)
+            with patch("main.CASE_RESULTS_DIR", Path(directory)):
+                command = build_search_command(
+                    args,
+                    "coordinate-search",
+                    recovery_stage=1,
+                    recovery_strategy="wide",
+                )
+
+        self.assertEqual(command[command.index("--seed") + 1], "239817")
+        self.assertEqual(
+            command[command.index("--anneal-temperature") + 1],
+            str(args.anneal_temperature * 1.15),
+        )
         lp_command = build_search_command(self.auto_args(), "lp-grid")
         self.assertEqual(lp_command[lp_command.index("--lp-limit") + 1], "50000")
         multisat_command = build_search_command(self.auto_args(), "multisat-grid")
@@ -70,9 +109,9 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             "100000",
         )
 
-    def test_auto_cycle_visits_all_seven_algorithms(self):
+    def test_auto_cycle_visits_eight_non_hybrid_algorithms(self):
         algorithm = "de"
-        visited = []
+        visited = [algorithm]
         for _ in range(7):
             algorithm = next_search_algorithm("hard", algorithm)
             visited.append(algorithm)
@@ -80,15 +119,21 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
         self.assertEqual(
             visited,
             [
+                "de",
                 "coordinate-search",
                 "genetic",
-                "hybrid",
+                "balanced-genetic",
+                "satellite-grid-sweep",
                 "heuristic",
                 "lp-grid",
                 "multisat-grid",
-                "de",
             ],
         )
+        self.assertTrue(all("hybrid" not in cycle for cycle in SEARCH_CYCLES.values()))
+        self.assertIn("hybrid", ALGORITHMS)
+
+    def test_rotation_recovers_safely_from_a_removed_saved_algorithm(self):
+        self.assertEqual(next_search_algorithm("hard", "hybrid"), "de")
 
     def test_hybrid_uses_dimension_scaled_population(self):
         args = self.auto_args()
@@ -99,11 +144,44 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             command[command.index("--population-size") + 1], str(expected)
         )
 
+    def test_balanced_genetic_routes_through_genetic_runner_with_surrogate_weight(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.algorithm = "balanced-genetic"
+        args.iterations = 123_456
+
+        command = build_search_command(args)
+
+        self.assertEqual(command[command.index("--algorithm") + 1], "genetic")
+        self.assertEqual(command[command.index("--balanced-weight") + 1], "0.25")
+        self.assertEqual(command[command.index("--population-size") + 1], "8192")
+        self.assertEqual(command[command.index("--iterations") + 1], "123456")
+
+    def test_satellite_grid_sweep_is_selectable_and_targets_minus_1_6(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.algorithm = "satellite-grid-sweep"
+        args.iterations = 400_000
+
+        command = build_search_command(args)
+
+        self.assertIn("satellite-grid-sweep", ALGORITHMS)
+        self.assertEqual(
+            command[command.index("-m") + 1],
+            "benchmarks.run_satellite_grid_sweep",
+        )
+        self.assertEqual(command[command.index("--evaluations") + 1], "400000")
+        self.assertEqual(command[command.index("--target-score") + 1], "-1.6")
+        self.assertIn("--resume", command)
+        self.assertEqual(command_budget(command, "satellite-grid-sweep"), 400_000)
+
     def test_hybrid_command_runs_a_single_population_search(self):
         args = self.auto_args()
-        command = build_search_command(args, "hybrid")
+        args.algorithm = "hybrid"
+        command = build_search_command(args)
 
         self.assertEqual(command[command.index("--algorithm") + 1], "hybrid")
+        self.assertEqual(command[command.index("--iterations") + 1], "2000000")
         self.assertNotIn("--anneal-temperature", command)
 
     def test_multisat_grid_is_selectable_from_main_with_a_100k_default(self):
@@ -119,6 +197,9 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
         self.assertEqual(command[command.index("--seed") + 1], "71211")
         self.assertIn("--promote", command)
         self.assertIn("--output", command)
+        self.assertEqual(command[command.index("--beam-width") + 1], "16")
+        self.assertEqual(command[command.index("--candidate-limit") + 1], "6")
+        self.assertEqual(command[command.index("--max-move-arity") + 1], "3")
 
     def test_multisat_grid_respects_an_explicit_evaluation_limit(self):
         args = self.auto_args()
@@ -173,6 +254,49 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             command[command.index("--shared-archive") + 1].endswith(
                 "medium_shared_elite_archive.npz"
             )
+        )
+
+    def test_auto_recovery_profile_is_forwarded_to_population_search(self):
+        command = build_search_command(
+            self.auto_args(),
+            "de",
+            recovery_stage=4,
+            recovery_strategy="satellite",
+        )
+
+        self.assertEqual(command[command.index("--recovery-stage") + 1], "4")
+        self.assertEqual(
+            command[command.index("--recovery-strategy") + 1], "satellite"
+        )
+
+    def test_global_recovery_diversifies_grid_algorithms_reproducibly(self):
+        args = self.auto_args()
+        first = build_search_command(
+            args, "multisat-grid", segment_number=7,
+            recovery_stage=2, recovery_strategy="wide",
+        )
+        repeated = build_search_command(
+            args, "multisat-grid", segment_number=7,
+            recovery_stage=2, recovery_strategy="wide",
+        )
+        different = build_search_command(
+            args, "multisat-grid", segment_number=7,
+            recovery_stage=3, recovery_strategy="basin",
+        )
+
+        self.assertEqual(
+            first[first.index("--seed") + 1],
+            repeated[repeated.index("--seed") + 1],
+        )
+        self.assertNotEqual(
+            first[first.index("--seed") + 1],
+            different[different.index("--seed") + 1],
+        )
+        lp = build_search_command(
+            args, "lp-grid", recovery_stage=2, recovery_strategy="basin"
+        )
+        self.assertEqual(
+            lp[lp.index("--epsilon") + 1], str(args.lp_epsilon / 2)
         )
 
     def test_scheduler_uses_actual_grid_call_counts_and_coordinate_progress(self):
@@ -250,6 +374,41 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "apply only to population algorithms"):
             build_search_command(args)
+
+    def test_alns_is_manually_selectable_but_not_in_automatic_rotation(self):
+        args = self.auto_args()
+        args.algorithm = "alns"
+        args.iterations = 12_345
+        args.seed = 987
+
+        command = build_search_command(args)
+
+        self.assertIn("alns", ALGORITHMS)
+        self.assertTrue(
+            all("alns" not in cycle for cycle in SEARCH_CYCLES.values())
+        )
+        self.assertEqual(
+            command[command.index("-m") + 1], "benchmarks.run_alns"
+        )
+        self.assertEqual(command[command.index("--evaluations") + 1], "12345")
+        self.assertEqual(command[command.index("--seed") + 1], "987")
+        self.assertIn("--promote", command)
+        self.assertEqual(
+            command[command.index("--candidate-count") + 1], "512"
+        )
+
+    def test_alns_evaluation_count_is_parsed_from_run_logs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "alns.log"
+            path.write_text(
+                "ALNS progress 2 iterations; "
+                "2,048/100,000 unique full-objective evaluations; current -1\n"
+                "ALNS complete: -1; 2,400 unique full-objective evaluations\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                evaluations_from_log(path, "alns", 100_000), 2_400
+            )
 
     def test_explicit_iteration_limit_overrides_population_and_coordinate_budgets(self):
         args = self.auto_args()

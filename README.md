@@ -55,12 +55,22 @@ Each candidate is a flat float64 vector containing six blocks:
 | `heuristic` | Coverage-guided mutations using the weakest observation and satellite-specific grid guidance. |
 | `lp-grid` | Coverage-ranked grid best response; a GLOP linear program finds feasible states for target cells. |
 | `coordinate-search` | Directly explores grid-boundary transitions and selected-satellite changes. |
-| `multisat-grid` | Experimental discrete search combining projected-difference-guided 3D cells with multi-satellite moves. |
-| `auto` | Cycles through all seven algorithms, including LP-grid and multi-satellite grid search. |
+| `multisat-grid` | Objective-ranked discrete search over all satellites with LP-feasible cell moves and bounded, diverse multi-satellite beam layers. |
+| `alns` | Adaptive destroy-and-repair over coordinated satellite neighborhoods, with GPU-scored complete formations and simulated-annealing acceptance. |
+| `fcmaes-bite` | BiteOpt bounded global search, restarted from the shared best at every launcher segment and scored with the official CPU evaluator. |
+| `auto` | Cycles through the configured case algorithms; the hard cycle includes `fcmaes-bite`. |
 
 The official score is discrete. All population methods additionally rank by the sum of observation scores when the weakest-observation fitness ties, but this secondary score never replaces CPU fitness in saved candidates.
 
-`hybrid` remains one search with a shared population. An evaluation-credit schedule allocates whole batches to CMA-ES or dual annealing at the existing temperature-dependent annealing share. CMA covariance is updated only from CMA-generated candidates, preventing annealed visits from corrupting its direction/fitness feedback. The operators still compete through the same population and objective. Ineffective CMA restarts increase their wait interval (up to eight times the configured interval) and exploration scale; productive restarts shorten the interval and reduce the scale.
+`hybrid` remains available for manual runs with a shared population, but is
+excluded from automatic rotation. An evaluation-credit schedule allocates
+whole batches to CMA-ES or dual annealing at the existing temperature-dependent
+annealing share. CMA covariance is updated only from CMA-generated candidates,
+preventing annealed visits from corrupting its direction/fitness feedback. The
+operators still compete through the same population and objective. Ineffective
+CMA restarts increase their wait interval (up to eight times the configured
+interval) and exploration scale; productive restarts shorten the interval and
+reduce the scale.
 
 DE and genetic search report normalized population diversity and expand the
 recovery fraction when spread collapses. Unproductive recoveries wait longer
@@ -79,6 +89,18 @@ solver before starting:
 & $python -m pip install -r requirements-lp.txt
 & $python -u main.py --hard --algorithm lp-grid --lp-limit 50000
 ```
+
+The hard auto cycle also uses the optional fcmaes BiteOpt search. Install its
+dependency with `python -m pip install -r requirements-fcmaes.txt`, or select it
+directly:
+
+```powershell
+& $python -u main.py --hard --algorithm fcmaes-bite --iterations 5000000 --target-score -1.6
+```
+
+Each BiteOpt segment reloads `results/cases/hard_min_best.npz`; verified
+improvements are written atomically to that shared checkpoint and the hard
+submission JSON is refreshed by `main.py` after the segment completes.
 
 ## Quick start
 
@@ -107,10 +129,46 @@ Select an algorithm explicitly:
 & $python -u main.py --hard --algorithm heuristic
 & $python -u main.py --hard --shared-archive
 & $python -u main.py --medium --algorithm multisat-grid --iterations 100000
+& $python -u main.py --hard --algorithm multisat-grid --multisat-beam-width 16 --multisat-candidate-limit 6 --multisat-max-move-arity 3
 & $python -u main.py --hard --algorithm lp-grid --lp-limit 50000 --lp-improvements 1
+& $python -u main.py --hard --algorithm alns --iterations 100000 --seed 239817
 ```
 
 `main.py` writes each completed segment to `results/logs/`, then updates a submission only after CPU verification. Press Ctrl+C to stop a continuous run.
+
+ALNS is deliberately excluded from automatic rotation and runs once when
+selected. It is also independently runnable; the default temperature is
+calibrated from the median positive fitness delta in the first batch to target
+35% acceptance for a representative worsening move. Stagnation reheats target
+65% acceptance for that same observed delta, providing a data-derived maximum
+temperature. Reheating occurs only when a global-stagnation stage is crossed;
+elite diversification does not reset temperature. Progress logs report both
+temperature bounds and observed worsening-move acceptance statistics:
+
+```powershell
+& $python -u -m benchmarks.run_alns --case hard --evaluations 100000 --seed 239817
+```
+
+Each run saves an atomic checkpoint and detailed statistics alongside its
+experiment result. Resume an interrupted run with the checkpoint path printed
+by the runner; its saved RNG, current formation, global best, cache, archive,
+adaptive operator weights, temperature, and remaining budget are restored:
+
+```powershell
+& $python -u -m benchmarks.run_alns --resume results/experiments/<run>.checkpoint.npz
+```
+
+The evaluation budget and adaptive parameters remain those in the checkpoint
+unless a larger total budget is explicitly supplied with `--evaluations`.
+
+Multisat-grid retains multiple geometry- and coverage-guided moves per
+satellite, adds LP-feasible alternatives while protecting the satellite's
+other observation cells, and evaluates coordinated pairs and deeper beam
+layers even when a single move improves fitness. Configure its search with
+`--multisat-beam-width`, `--multisat-candidate-limit`,
+`--multisat-compound-limit`, `--multisat-max-move-arity`, and
+`--multisat-lp-candidates-per-satellite`. Defaults keep the segment evaluation
+budget unchanged.
 
 ## Direct fixed-budget runs
 
@@ -182,10 +240,11 @@ The base budgets are implemented in [`main.py`](main.py):
 
 - `auto`: standard methods start at 5 million evaluations; LP-grid starts at
   50,000 solver calls and multisat-grid at 100,000 evaluations. Auto adapts each
-  algorithm's next block from completed results: a non-improving segment halves
-  its next budget, while an improvement raises it by 50% (at least back to base).
-  Budgets are bounded between 10% and 2x base. On first use, the controller
-  bootstraps from up to four recent completed logs and persists metrics in
+  algorithm's next block from completed results: stagnation preserves at least
+  the base budget, while an improvement can raise it by 25% or 50%. Budgets are
+  bounded between base and 2x base. On first use, the controller bootstraps
+  from up to four recent completed logs and persists metrics, full-cycle
+  stagnation, and recovery history in
   `results/cases/<case>_auto_budget_state.json`.
 - Explicit coordinate search: 10 million evaluations unless `--iterations` is supplied.
 - Multisat-grid: 100,000 evaluations unless `--iterations` is supplied.
@@ -194,6 +253,13 @@ The base budgets are implemented in [`main.py`](main.py):
 `--iterations` overrides the segment budget for every algorithm and disables
 auto adaptation; for LP-grid, it counts LP solver calls rather than candidate
 fitness evaluations. Use `--fixed-auto-budgets` to keep auto at its base limits.
+Auto global-stagnation tracking and recovery remain active with fixed budgets.
+After three stagnant complete cycles (all six automatic algorithms), recovery
+diversification escalates through wide, basin-focused, and satellite-focused
+strategies. The interval is configurable with `--recovery-stage-cycles`; global
+improvements reset recovery intensity. The cycle and recovery history survive
+restarts. Legacy scheduler entries for `hybrid` are ignored for rotation while
+their saved per-algorithm budget history is retained.
 - Explicit hard DE: 10 million evaluations unless `--iterations` is supplied.
 - Other explicit population searches: 2 million evaluations unless `--iterations` is supplied.
 
@@ -207,6 +273,7 @@ Useful `main.py` options:
 ```text
 --iterations N       Override the per-segment budget
 --fixed-auto-budgets Keep auto at the default segment budgets
+--recovery-stage-cycles N  Stagnant full auto cycles per recovery stage (default 3)
 --shared-archive     Share diverse elites across population-search segments
 --batch-size N       GPU batch size
 --population-size N  Population size
@@ -233,9 +300,9 @@ disabled by default and does not change the official best candidate.
 ## Practical experiment strategy
 
 Historical hard/medium logs show that several methods plateau for repeated
-full blocks. Auto therefore reduces the next block for a method that does not
-improve and restores or expands the budget after a productive segment. Use
-`--fixed-auto-budgets` for controlled baseline runs.
+full blocks. Auto preserves each method's base budget during stagnation and
+escalates diversification only after complete seven-algorithm cycles without a
+new global best. Use `--fixed-auto-budgets` for controlled fixed-allocation runs.
 
 - Change seeds for basin diversity; repeating the incumbent/RNG checkpoint may repeat the same plateau.
 - Use genetic or DE for broad search, coordinate search for grid-boundary refinement, and the hybrid for covariance-guided exploration with annealed basin escapes.

@@ -1,33 +1,43 @@
+  """Compare batched GPU scoring with each official ESA case evaluator."""
+
 import numpy as np
 import torch
 
-from reference.esa_reference import udp
+from src.evaluation.cases import CASE_ORDER, make_reference_problem
 from src.evaluation.gpu import gpu_fitness_batch
 
+
+if not torch.cuda.is_available():
+    raise RuntimeError("CUDA is not available.")
+
 print("GPU:", torch.cuda.get_device_name(0))
-
-# Generate 32 random candidates within the ESA bounds.
-lower, upper = udp.get_bounds()
 rng = np.random.default_rng(42)
+all_match = True
 
-candidates = rng.uniform(
-    lower,
-    upper,
-    size=(32, len(lower))
-)
+for case_id in CASE_ORDER:
+    udp = make_reference_problem(case_id)
+    lower, upper = udp.get_bounds()
+    candidates = rng.uniform(
+        lower,
+        upper,
+        size=(32, len(lower)),
+    )
 
-# CPU reference evaluations.
-cpu_results = np.array([
-    udp.fitness(candidate.tolist())[0]
-    for candidate in candidates
-])
+    # The official ESA UDP is the source of truth for each case.
+    cpu_results = np.asarray(
+        [udp.fitness(candidate.tolist())[0] for candidate in candidates],
+        dtype=np.float64,
+    )
+    gpu_results = gpu_fitness_batch(candidates, udp).detach().cpu().numpy()
+    differences = np.abs(cpu_results - gpu_results)
+    matches = np.allclose(cpu_results, gpu_results, rtol=1e-8, atol=1e-10)
+    all_match = all_match and matches
 
-# Batched GPU evaluation.
-gpu_results = gpu_fitness_batch(candidates, udp).cpu().numpy()
+    print(
+        f"{case_id}: candidates={len(candidates)}, "
+        f"max_abs_diff={differences.max():.3g}, "
+        f"mean_abs_diff={differences.mean():.3g}, all_match={matches}"
+    )
 
-differences = np.abs(cpu_results - gpu_results)
-
-print("Candidates tested:", len(candidates))
-print("Maximum absolute difference:", differences.max())
-print("Mean absolute difference:", differences.mean())
-print("All close:", np.allclose(cpu_results, gpu_results, rtol=1e-8, atol=1e-10))
+if not all_match:
+    raise SystemExit("GPU scoring differs from an official ESA evaluator.")

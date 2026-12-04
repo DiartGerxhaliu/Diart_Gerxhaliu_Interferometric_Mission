@@ -32,6 +32,15 @@ def evaluations_until_random_restart(evaluations_without_improvement):
     return RANDOM_RESTART_EVERY - evaluations_without_improvement
 
 
+def boundary_checkpoint_matches(saved, case_id, seed):
+    return (
+        "case_id" in saved.files
+        and "seed" in saved.files
+        and str(saved["case_id"].item()) == case_id
+        and int(saved["seed"]) == seed
+    )
+
+
 def make_partial_random_restart_candidate(current, lower, upper, n_sat, rng):
     candidate = np.asarray(current, dtype=np.float64).copy()
     lower = np.asarray(lower, dtype=np.float64)
@@ -255,19 +264,14 @@ def main():
     move_level = 0
     stagnant_batches = 0
     levels = [1, 2, 3, 5, 8, 12, 20]
+    checkpoint_loaded = False
     if checkpoint_path.exists():
         with np.load(checkpoint_path, allow_pickle=False) as saved:
-            checkpoint_version = (
-                int(saved["checkpoint_version"])
-                if "checkpoint_version" in saved.files
-                else 1
-            )
-            if (
-                str(saved["case_id"].item()) != case_id
-                or int(saved["seed"]) != args.seed
-            ):
-                raise ValueError("Coordinate-search checkpoint case/seed does not match.")
-            if checkpoint_version in (6, 7, CHECKPOINT_VERSION):
+            matches = boundary_checkpoint_matches(saved, case_id, args.seed)
+            checkpoint_version = 1
+            if "checkpoint_version" in saved.files:
+                checkpoint_version = int(saved["checkpoint_version"])
+            if matches and checkpoint_version in (6, 7, CHECKPOINT_VERSION):
                 incumbent = np.asarray(saved["incumbent"], dtype=np.float64)
                 incumbent_fitness = float(saved["incumbent_fitness"])
                 current = np.asarray(saved["current"], dtype=np.float64)
@@ -285,28 +289,46 @@ def main():
                     f"best {incumbent_fitness:.12g}; seed {args.seed}",
                     flush=True,
                 )
-            else:
+                checkpoint_loaded = True
+            elif matches:
                 print(
                     "Ignoring an older boundary-search checkpoint; "
                     f"restarting from saved best {incumbent_fitness:.12g}.",
                     flush=True,
                 )
-    elif (Path("results/cases") / f"{case_id}_random_checkpoint.npz").exists():
-        random_checkpoint = Path("results/cases") / f"{case_id}_random_checkpoint.npz"
-        with np.load(random_checkpoint, allow_pickle=False) as saved:
-            if str(saved["case_id"].item()) == case_id and int(saved["seed"]) == args.seed:
-                rng.bit_generator.state = json.loads(str(saved["rng_state"].item()))
+            else:
                 print(
-                    f"Continuing seed {args.seed} after "
-                    f"{int(saved['evaluations_done']):,} global-search evaluations; "
-                    f"starting from saved best {incumbent_fitness:.12g}",
+                    "Ignoring a boundary-search checkpoint for a different "
+                    f"case or seed; restarting with seed {args.seed}.",
                     flush=True,
                 )
-    else:
-        print(
-            f"Starting from saved best {incumbent_fitness:.12g}; seed {args.seed}",
-            flush=True,
-        )
+    if not checkpoint_loaded:
+        random_checkpoint = Path("results/cases") / f"{case_id}_random_checkpoint.npz"
+        if random_checkpoint.exists():
+            with np.load(random_checkpoint, allow_pickle=False) as saved:
+                random_checkpoint_matches = (
+                    str(saved["case_id"].item()) == case_id
+                    and int(saved["seed"]) == args.seed
+                )
+                if random_checkpoint_matches:
+                    rng.bit_generator.state = json.loads(str(saved["rng_state"].item()))
+                    print(
+                        f"Continuing seed {args.seed} after "
+                        f"{int(saved['evaluations_done']):,} global-search evaluations; "
+                        f"starting from saved best {incumbent_fitness:.12g}",
+                        flush=True,
+                    )
+                else:
+                    print(
+                        f"Starting from saved best {incumbent_fitness:.12g}; "
+                        f"seed {args.seed}",
+                        flush=True,
+                    )
+        else:
+            print(
+                f"Starting from saved best {incumbent_fitness:.12g}; seed {args.seed}",
+                flush=True,
+            )
 
     with np.load(best_path, allow_pickle=False) as saved:
         saved_best = np.asarray(saved["x"], dtype=np.float64)

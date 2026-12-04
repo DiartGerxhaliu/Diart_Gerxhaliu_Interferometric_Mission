@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -10,6 +11,8 @@ from benchmarks.run_optimization import (
     adapt_de_step_multiplier,
     adapt_genetic_step_multiplier,
     adapt_population_restart_interval,
+    balanced_minimax_ranking,
+    apply_recovery_profile,
     dual_annealing_acceptance_mask,
     dual_annealing_temperature,
     diversity_based_refresh_size,
@@ -61,6 +64,54 @@ class PopulationAlgorithmTests(unittest.TestCase):
     def test_other_algorithms_keep_their_25_generation_progress_cadence(self):
         self.assertFalse(should_report_progress("de", 24, 480, 0, 5_000_000))
         self.assertTrue(should_report_progress("de", 25, 500, 0, 5_000_000))
+
+    def test_balanced_ranking_prefers_candidates_with_stronger_mean_at_equal_minimum(self):
+        fitness = np.array([-1.5, -1.5])
+        observation_sums = np.array([4.5, 4.8])
+
+        ranking = balanced_minimax_ranking(fitness, observation_sums, 0.25)
+
+        self.assertLess(ranking[1], ranking[0])
+        # The exact score remains untouched for promotion.
+        np.testing.assert_array_equal(fitness, [-1.5, -1.5])
+
+    def test_balanced_ranking_rejects_invalid_weight(self):
+        with self.assertRaisesRegex(ValueError, "mean_weight"):
+            balanced_minimax_ranking(np.array([1.0]), np.array([3.0]), 1.0)
+
+    def test_recovery_profiles_increase_diversification_by_strategy(self):
+        wide = SimpleNamespace(
+            recovery_stage=4,
+            recovery_strategy="wide",
+            restart_after=100,
+            velocity_bound=10.0,
+            temperature=0.35,
+        )
+        wide_intensity = apply_recovery_profile(wide)
+        self.assertGreater(wide.velocity_bound, 10.0)
+        self.assertLess(wide.restart_after, 100)
+
+        basin = SimpleNamespace(
+            recovery_stage=4,
+            recovery_strategy="basin",
+            restart_after=100,
+            velocity_bound=10.0,
+            temperature=0.35,
+        )
+        apply_recovery_profile(basin)
+        self.assertGreater(basin.temperature, 0.35)
+        self.assertEqual(basin.velocity_bound, 10.0)
+
+        satellite = SimpleNamespace(
+            recovery_stage=4,
+            recovery_strategy="satellite",
+            restart_after=100,
+            velocity_bound=10.0,
+            temperature=0.35,
+        )
+        satellite_intensity = apply_recovery_profile(satellite)
+        self.assertEqual(satellite_intensity, wide_intensity)
+        self.assertGreater(satellite_intensity, 1.0)
 
     def test_genetic_mutation_uses_satellite_state_matrix(self):
         parents = np.zeros((4, 6 * self.n_sat))

@@ -281,6 +281,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="read and update a bounded, diverse archive shared across runs",
     )
+    parser.add_argument("--recovery-stage", type=int, default=0)
+    parser.add_argument(
+        "--recovery-strategy",
+        choices=("wide", "basin", "satellite"),
+        default="wide",
+    )
     parser.add_argument(
         "--save-rng-checkpoint",
         type=Path,
@@ -310,6 +316,16 @@ def parse_args() -> argparse.Namespace:
         help="parent-selection spread for genetic search",
     )
     parser.add_argument(
+        "--balanced-weight",
+        type=float,
+        default=0.0,
+        help=(
+            "for genetic search, rank the evolving population by a blend of "
+            "weakest-observation and mean-observation scores; exact ESA fitness "
+            "still controls saved-best promotion"
+        ),
+    )
+    parser.add_argument(
         "--skip-cpu-verification",
         action="store_true",
         help="defer CPU verification to a separate launcher process",
@@ -326,12 +342,33 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError(
             "velocity-bound and temperature must be positive."
         )
+    if not 0.0 <= args.balanced_weight < 1.0:
+        raise ValueError("balanced-weight must be in [0, 1).")
+    if args.balanced_weight and args.algorithm != "genetic":
+        raise ValueError("balanced-weight is currently supported for genetic search only.")
     if args.algorithm in ("de", "hybrid") and args.population_size < 4:
         raise ValueError(f"{args.algorithm} requires population-size >= 4.")
     if args.iterations <= args.population_size:
         raise ValueError("iterations must exceed population-size to include initialization.")
     if args.rng_jump < 0:
         raise ValueError("rng-jump must be non-negative.")
+    if args.recovery_stage < 0:
+        raise ValueError("recovery-stage must be non-negative.")
+
+
+def apply_recovery_profile(args: argparse.Namespace) -> float:
+    """Escalate exploration without replacing the optimizer's population."""
+    if args.recovery_stage == 0:
+        return 1.0
+    intensity = 1.0 + 0.15 * args.recovery_stage
+    args.restart_after = max(
+        1, round(args.restart_after / np.sqrt(intensity))
+    )
+    if args.recovery_strategy == "wide":
+        args.velocity_bound *= intensity
+    elif args.recovery_strategy == "basin":
+        args.temperature *= intensity
+    return intensity
 
 
 def random_candidates(
@@ -522,6 +559,25 @@ def rank_fitnesses(
     return np.lexsort((ties, -secondary_scores, fitnesses))
 
 
+def balanced_minimax_ranking(fitnesses, secondary_scores, mean_weight=0.25):
+    """Smooth the exact maximin ranking toward balanced observation quality.
+
+    ``fitnesses`` remains the official score ``-min(observation_scores)``.
+    This surrogate is only for selecting genetic parents and survivors; global
+    best tracking and submission promotion continue to use the exact score.
+    """
+    fitnesses = np.asarray(fitnesses, dtype=np.float64)
+    secondary_scores = np.asarray(secondary_scores, dtype=np.float64)
+    if fitnesses.shape != secondary_scores.shape:
+        raise ValueError("Fitnesses and secondary scores must have matching shapes.")
+    if not np.isfinite(fitnesses).all() or not np.isfinite(secondary_scores).all():
+        raise ValueError("Ranking scores must be finite.")
+    if not 0.0 <= mean_weight < 1.0:
+        raise ValueError("mean_weight must be in [0, 1).")
+    # Negative of (1-w)*min + w*mean, so lower still means better.
+    return (1.0 - mean_weight) * fitnesses - mean_weight * secondary_scores / 3.0
+
+
 def _tournament_select(
     rank_order: np.ndarray,
     count: int,
@@ -551,13 +607,20 @@ def make_offspring(
     secondary_scores: np.ndarray | None = None,
     best_x: np.ndarray | None = None,
     stagnation_ratio: float = 0.0,
+    selection_fitnesses: np.ndarray | None = None,
 ):
     """Breed a batch using rank + tournament selection, satellite crossover, and blend/mutation."""
     pop_size = len(population)
     if secondary_scores is not None:
         secondary_scores = np.asarray(secondary_scores)
 
-    rank_order = rank_fitnesses(fitnesses, rng, secondary_scores)
+    if selection_fitnesses is None:
+        rank_order = rank_fitnesses(fitnesses, rng, secondary_scores)
+    else:
+        selection_fitnesses = np.asarray(selection_fitnesses, dtype=np.float64)
+        if selection_fitnesses.shape != np.asarray(fitnesses).shape:
+            raise ValueError("Selection fitnesses must match the population.")
+        rank_order = rank_fitnesses(selection_fitnesses, rng)
     spread = max(1.0, pop_size * np.clip(temperature, 0.05, 2.0))
     weights = np.exp(-np.arange(pop_size) / spread)
     weights /= weights.sum()
@@ -635,11 +698,18 @@ def select_population(
     pinned_x: np.ndarray | None = None,
     pinned_fitness: float | None = None,
     pinned_secondary: float | None = None,
+    ranking_fitnesses: np.ndarray | None = None,
 ):
     """Keep strong elites, optionally pin best_x, and sample diverse near-best candidates."""
     if secondary_scores is not None:
         secondary_scores = np.asarray(secondary_scores)
-    order = rank_fitnesses(fitnesses, rng, secondary_scores)
+    if ranking_fitnesses is None:
+        order = rank_fitnesses(fitnesses, rng, secondary_scores)
+    else:
+        ranking_fitnesses = np.asarray(ranking_fitnesses, dtype=np.float64)
+        if ranking_fitnesses.shape != np.asarray(fitnesses).shape:
+            raise ValueError("Ranking fitnesses must match the candidate batch.")
+        order = rank_fitnesses(ranking_fitnesses, rng)
     elite_count = max(1, population_size // 2)
     elites = order[:elite_count]
 
@@ -1159,6 +1229,7 @@ def main() -> None:
             else 256
         )
     validate_args(args)
+    recovery_intensity = apply_recovery_profile(args)
 
     case_id = args.case
     spec = get_case(case_id)
@@ -1181,6 +1252,8 @@ def main() -> None:
         n_sat, lower, upper, mutation_map, position_maps, reference = export_and_load_reference(
             case_id, temp_path
         )
+        if args.recovery_stage and args.recovery_strategy == "basin":
+            mutation_map = mutation_map * recovery_intensity
 
         search_lower = lower.copy()
         search_upper = upper.copy()
@@ -1256,6 +1329,8 @@ def main() -> None:
             cma_strategy = CMAES(
                 evaluator.normalize(seed_x), args.population_size
             )
+            if args.recovery_stage and args.recovery_strategy == "satellite":
+                cma_strategy.sigma *= recovery_intensity
             init_dirs = cma_strategy.ask(rng)
             population = evaluator.denormalize(
                 reflect_to_unit_box(cma_strategy.mean + cma_strategy.sigma * init_dirs)
@@ -1352,11 +1427,29 @@ def main() -> None:
             scored=len(population) + 1 + archive_evaluations,
             cma_restart_interval=args.restart_after * args.population_size,
             cma_restart_reference=seed_fitness,
+            cma_restart_sigma=(
+                0.2 * recovery_intensity
+                if args.recovery_stage
+                and args.recovery_strategy == "satellite"
+                else 0.2
+            ),
             initial_population_diversity=population_diversity(
                 population, search_lower, search_upper
             ),
             population_restart_interval=args.restart_after,
             population_restart_reference=seed_fitness,
+            step_multiplier=(
+                recovery_intensity
+                if args.recovery_stage
+                and args.recovery_strategy == "satellite"
+                else 1.0
+            ),
+            heuristic_scale=(
+                recovery_intensity
+                if args.recovery_stage
+                and args.recovery_strategy == "satellite"
+                else 1.0
+            ),
         )
 
         best_init_idx = int(np.argmin(pop_fitness))
@@ -1373,6 +1466,13 @@ def main() -> None:
             "| Seed:", args.seed,
         )
         print("Starting fitness:", state.initial_fitness, flush=True)
+        if args.recovery_stage:
+            print(
+                f"Recovery diversification: stage {args.recovery_stage}, "
+                f"strategy {args.recovery_strategy}, "
+                f"intensity {recovery_intensity:.3g}",
+                flush=True,
+            )
 
         started = time.perf_counter()
         generation = 0
@@ -1489,6 +1589,13 @@ def main() -> None:
                     secondary_scores=pop_secondary,
                     best_x=state.best_x,
                     stagnation_ratio=stagnation_ratio,
+                    selection_fitnesses=(
+                        balanced_minimax_ranking(
+                            pop_fitness, pop_secondary, args.balanced_weight
+                        )
+                        if args.balanced_weight
+                        else None
+                    ),
                 )
                 child_fitness, child_obs = evaluator.score(children, return_observation_scores=True)
                 child_secondary = child_obs.sum(axis=1)
@@ -1564,15 +1671,31 @@ def main() -> None:
                 pop_fitness[acc_targets] = child_fitness[acc_rows]
                 pop_secondary[acc_targets] = child_secondary[acc_rows]
             elif args.algorithm == "genetic":
+                combined_fitness = np.concatenate((pop_fitness, child_fitness))
+                combined_secondary = np.concatenate((pop_secondary, child_secondary))
+                ranking_fitnesses = (
+                    balanced_minimax_ranking(
+                        combined_fitness,
+                        combined_secondary,
+                        args.balanced_weight,
+                    )
+                    if args.balanced_weight
+                    else None
+                )
                 population, pop_fitness, pop_secondary = select_population(
                     np.concatenate((population, children), axis=0),
-                    np.concatenate((pop_fitness, child_fitness)),
+                    combined_fitness,
                     args.population_size,
                     rng,
-                    secondary_scores=np.concatenate((pop_secondary, child_secondary)),
-                    pinned_x=state.best_x,
-                    pinned_fitness=state.best_fitness,
-                    pinned_secondary=float(pop_secondary.max()),
+                    secondary_scores=combined_secondary,
+                    pinned_x=state.best_x if not args.balanced_weight else None,
+                    pinned_fitness=(
+                        state.best_fitness if not args.balanced_weight else None
+                    ),
+                    pinned_secondary=(
+                        float(pop_secondary.max()) if not args.balanced_weight else None
+                    ),
+                    ranking_fitnesses=ranking_fitnesses,
                 )
             elif args.algorithm == "heuristic":
                 population, pop_fitness, pop_secondary = select_population(
@@ -1684,15 +1807,39 @@ def main() -> None:
                         pop_fitness[worst] = ref_fitness
                         pop_secondary[worst] = ref_secondary
                     else:
+                        restart_fitness = np.concatenate((pop_fitness, ref_fitness))
+                        restart_secondary = np.concatenate((pop_secondary, ref_secondary))
+                        restart_ranking = (
+                            balanced_minimax_ranking(
+                                restart_fitness,
+                                restart_secondary,
+                                args.balanced_weight,
+                            )
+                            if args.algorithm == "genetic" and args.balanced_weight
+                            else None
+                        )
                         population, pop_fitness, pop_secondary = select_population(
                             np.concatenate((population, refreshed), axis=0),
-                            np.concatenate((pop_fitness, ref_fitness)),
+                            restart_fitness,
                             args.population_size,
                             rng,
-                            secondary_scores=np.concatenate((pop_secondary, ref_secondary)),
-                            pinned_x=state.best_x if args.algorithm == "genetic" else None,
-                            pinned_fitness=state.best_fitness if args.algorithm == "genetic" else None,
-                            pinned_secondary=float(pop_secondary.max()) if args.algorithm == "genetic" else None,
+                            secondary_scores=restart_secondary,
+                            pinned_x=(
+                                state.best_x
+                                if args.algorithm == "genetic" and not args.balanced_weight
+                                else None
+                            ),
+                            pinned_fitness=(
+                                state.best_fitness
+                                if args.algorithm == "genetic" and not args.balanced_weight
+                                else None
+                            ),
+                            pinned_secondary=(
+                                float(pop_secondary.max())
+                                if args.algorithm == "genetic" and not args.balanced_weight
+                                else None
+                            ),
+                            ranking_fitnesses=restart_ranking,
                         )
                         if args.algorithm == "genetic":
                             explorer_n = min(max(1, args.population_size // 10), len(refreshed) - local_n)
@@ -1721,7 +1868,12 @@ def main() -> None:
                     state.population_restart_count += 1
                     state.stagnant_generations = 0
                     if args.algorithm in ("de", "genetic"):
-                        state.step_multiplier = 1.0
+                        state.step_multiplier = (
+                            recovery_intensity
+                            if args.recovery_stage
+                            and args.recovery_strategy == "satellite"
+                            else 1.0
+                        )
                     print(
                         f"Population recovery {state.population_restart_count}; "
                         f"replaced {refresh_n}/{args.population_size}; "

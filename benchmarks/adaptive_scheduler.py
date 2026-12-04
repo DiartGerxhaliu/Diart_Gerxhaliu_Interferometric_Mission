@@ -5,9 +5,11 @@ import math
 from pathlib import Path
 
 
-MINIMUM_BUDGET_FRACTION = 0.1
+MINIMUM_BUDGET_FRACTION = 1.0
 MAXIMUM_BUDGET_MULTIPLE = 2.0
 HISTORY_LIMIT = 12
+RECOVERY_HISTORY_LIMIT = 24
+RECOVERY_STRATEGIES = ("wide", "basin", "satellite")
 
 
 def _bounded_budget(value, base_budget):
@@ -24,18 +26,16 @@ def next_budget(
     evaluated_fraction=1.0,
     better_efficiency=True,
 ):
-    """Reward an improving segment; halve an unproductive block, within bounds."""
+    """Reward productive segments without shrinking an unproductive search budget."""
     if base_budget <= 0 or current_budget <= 0:
         raise ValueError("Budgets must be positive.")
     if not 0 <= evaluated_fraction <= 1:
         raise ValueError("Evaluated fraction must be in [0, 1].")
     if improved:
         factor = 1.5 if better_efficiency else 1.25
+        value = max(base_budget, round(current_budget * factor))
     else:
-        factor = 0.5 * max(0.2, min(1.0, evaluated_fraction * 2.0))
-    value = round(current_budget * factor)
-    if improved:
-        value = max(base_budget, value)
+        value = max(base_budget, current_budget)
     return _bounded_budget(value, base_budget)
 
 
@@ -64,6 +64,32 @@ def load_state(path, case_id, log_dir, base_budgets):
             raise ValueError(f"Auto budget state does not match case {case_id!r}: {path}")
         if not isinstance(state.get("algorithms"), dict):
             raise ValueError(f"Auto budget state is malformed: {path}")
+        state.setdefault("global_cycles", 0)
+        state.setdefault("global_stagnant_cycles", 0)
+        state.setdefault("recovery_stage", 0)
+        state.setdefault("recovery_failure_streak", 0)
+        state.setdefault("recovery_history", [])
+        state.setdefault(
+            "cycle",
+            {"completed_algorithms": [], "improved": False},
+        )
+        cycle = state["cycle"]
+        if isinstance(cycle, dict) and isinstance(
+            cycle.get("completed_algorithms"), list
+        ):
+            active_algorithms = set(base_budgets)
+            cycle["completed_algorithms"] = [
+                algorithm
+                for algorithm in cycle["completed_algorithms"]
+                if algorithm in active_algorithms
+            ]
+        for algorithm, base_budget in base_budgets.items():
+            entry = state["algorithms"].get(algorithm)
+            if entry is not None:
+                # Normalize legacy budgets that were already reduced by stagnation.
+                entry["next_budget"] = max(
+                    base_budget, int(entry.get("next_budget", base_budget))
+                )
         return state
 
     algorithms = {}
@@ -79,14 +105,36 @@ def load_state(path, case_id, log_dir, base_budgets):
             "consecutive_stagnant": streak,
             "history": [],
         }
-    return {"version": 1, "case": case_id, "algorithms": algorithms}
+    return {
+        "version": 1,
+        "case": case_id,
+        "algorithms": algorithms,
+        "global_cycles": 0,
+        "global_stagnant_cycles": 0,
+        "recovery_stage": 0,
+        "recovery_failure_streak": 0,
+        "recovery_history": [],
+        "cycle": {"completed_algorithms": [], "improved": False},
+    }
 
 
 def recommended_budget(state, algorithm, base_budget):
     entry = state["algorithms"].get(algorithm)
     if entry is None:
         return base_budget
-    return _bounded_budget(entry["next_budget"], base_budget)
+    return _bounded_budget(max(base_budget, entry["next_budget"]), base_budget)
+
+
+def recovery_configuration(state, stage_interval):
+    """Return an unbounded recovery stage and a strategy that rotates after failures."""
+    if stage_interval <= 0:
+        raise ValueError("Recovery stage interval must be positive.")
+    stage = int(state.get("global_stagnant_cycles", 0)) // stage_interval
+    if stage == 0:
+        return 0, None
+    failures = int(state.get("recovery_failure_streak", 0))
+    strategy_index = (stage - 1 + failures) % len(RECOVERY_STRATEGIES)
+    return stage, RECOVERY_STRATEGIES[strategy_index]
 
 
 def record_segment(
@@ -100,6 +148,10 @@ def record_segment(
     score_after,
     evaluations,
     elapsed_seconds,
+    cycle_algorithms=(),
+    recovery_stage_interval=3,
+    recovery_stage=0,
+    recovery_strategy=None,
 ):
     if (
         evaluations < 0
@@ -166,6 +218,84 @@ def record_segment(
     del history[:-HISTORY_LIMIT]
     entry["next_budget"] = next_value
     entry["consecutive_stagnant"] = stagnant
+
+    cycle_result = None
+    if cycle_algorithms:
+        if recovery_stage_interval <= 0:
+            raise ValueError("Recovery stage interval must be positive.")
+        state.setdefault("global_cycles", 0)
+        state.setdefault("global_stagnant_cycles", 0)
+        state.setdefault("recovery_stage", 0)
+        state.setdefault("recovery_failure_streak", 0)
+        state.setdefault("recovery_history", [])
+        cycle = state.setdefault(
+            "cycle", {"completed_algorithms": [], "improved": False}
+        )
+        completed = set(cycle.get("completed_algorithms", []))
+        completed.add(algorithm)
+        cycle["completed_algorithms"] = sorted(completed)
+        cycle["improved"] = bool(cycle.get("improved", False) or improved)
+        cycle["recovery_stage"] = max(
+            int(cycle.get("recovery_stage", 0)), int(recovery_stage)
+        )
+        if recovery_strategy:
+            cycle["recovery_strategy"] = recovery_strategy
+
+        required = set(cycle_algorithms)
+        if required.issubset(completed):
+            global_improved = bool(cycle["improved"])
+            state["global_cycles"] = int(state.get("global_cycles", 0)) + 1
+            if global_improved:
+                state["global_stagnant_cycles"] = 0
+                state["recovery_stage"] = 0
+                state["recovery_failure_streak"] = 0
+            else:
+                state["global_stagnant_cycles"] = (
+                    int(state.get("global_stagnant_cycles", 0)) + 1
+                )
+                state["recovery_stage"] = (
+                    state["global_stagnant_cycles"] // recovery_stage_interval
+                )
+
+            attempted_stage = int(cycle.get("recovery_stage", 0))
+            if attempted_stage > 0:
+                attempt_succeeded = global_improved
+                if attempt_succeeded:
+                    state["recovery_failure_streak"] = 0
+                else:
+                    state["recovery_failure_streak"] = (
+                        int(state.get("recovery_failure_streak", 0)) + 1
+                    )
+                attempts = state.setdefault("recovery_history", [])
+                attempts.append(
+                    {
+                        "cycle": state["global_cycles"],
+                        "stage": attempted_stage,
+                        "strategy": cycle.get("recovery_strategy"),
+                        "improved_global_best": attempt_succeeded,
+                    }
+                )
+                del attempts[:-RECOVERY_HISTORY_LIMIT]
+
+            cycle_result = {
+                "completed": True,
+                "cycle": state["global_cycles"],
+                "improved": global_improved,
+                "global_stagnant_cycles": state["global_stagnant_cycles"],
+                "recovery_stage": state["recovery_stage"],
+            }
+            state["cycle"] = {
+                "completed_algorithms": [],
+                "improved": False,
+                "recovery_stage": 0,
+            }
+        else:
+            cycle_result = {
+                "completed": False,
+                "cycle": int(state.get("global_cycles", 0)) + 1,
+                "completed_algorithms": cycle["completed_algorithms"],
+            }
+    run["global_cycle"] = cycle_result
     return run
 
 
