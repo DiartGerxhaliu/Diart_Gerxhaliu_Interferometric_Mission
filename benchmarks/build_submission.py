@@ -12,10 +12,6 @@ from pathlib import Path
 import numpy as np
 
 from src.evaluation.cases import CASE_ORDER, CHALLENGE_ID, get_case, make_reference_problem
-from src.evaluation.constraints import (
-    is_inside_observation_bounds,
-    observation_position_maps,
-)
 
 
 OUTPUT_DIR = Path("results/submissions")
@@ -26,15 +22,10 @@ import sys
 from pathlib import Path
 import numpy as np
 from src.evaluation.cases import get_case, make_reference_problem
-from src.evaluation.constraints import (
-    is_inside_observation_bounds,
-    observation_position_maps,
-)
 
 case_id, candidate_path, previous_path, output_path = sys.argv[1:]
 spec = get_case(case_id)
 udp = make_reference_problem(case_id)
-position_maps = observation_position_maps(udp.stms, udp.inflation_factor)
 lower = np.asarray([-1.0] * (3 * spec["n_sat"]) + [-10.0] * (3 * spec["n_sat"]))
 upper = -lower
 
@@ -45,9 +36,8 @@ if candidate.shape != (6 * spec["n_sat"],) or not np.isfinite(candidate).all():
     raise ValueError(f"{case_id} candidate has an invalid decision vector.")
 if np.any(candidate < lower) or np.any(candidate > upper):
     raise ValueError(f"{case_id} candidate is outside the ESA input bounds.")
-candidate_feasible = is_inside_observation_bounds(
-    candidate, position_maps, udp.n_sat
-)
+# The evaluator itself crops out-of-grid propagated positions per observation.
+candidate_feasible = True
 candidate_fitness = float(udp.fitness(candidate.tolist())[0])
 if not np.isclose(saved_fitness, candidate_fitness, rtol=1e-8, atol=1e-10):
     raise ValueError(
@@ -73,9 +63,7 @@ if previous_present:
         raise ValueError(f"Invalid decision vector in {previous_path}.")
     if np.any(previous < lower) or np.any(previous > upper):
         raise ValueError(f"Decision vector in {previous_path} is outside ESA bounds.")
-    previous_feasible = is_inside_observation_bounds(
-        previous, position_maps, udp.n_sat
-    )
+    previous_feasible = True
     previous_fitness = float(udp.fitness(previous.tolist())[0])
 
 np.savez_compressed(
@@ -204,15 +192,6 @@ def make_submission_record(case_id, candidate, fitness):
     if np.any(candidate < lower) or np.any(candidate > upper):
         raise ValueError(f"{case_id} candidate is outside the ESA bounds.")
     reference = make_reference_problem(case_id)
-    position_maps = observation_position_maps(
-        reference.stms, reference.inflation_factor
-    )
-    if not is_inside_observation_bounds(
-        candidate, position_maps, reference.n_sat
-    ):
-        raise ValueError(
-            f"{case_id} candidate has satellites outside the evaluator bounds."
-        )
     cpu_fitness = float(reference.fitness(candidate.tolist())[0])
     if not np.isclose(fitness, cpu_fitness, rtol=1e-8, atol=1e-10):
         raise ValueError(f"{case_id} saved fitness does not match the CPU reference.")

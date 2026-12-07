@@ -34,6 +34,17 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             multisat_compound_limit=1024,
             multisat_max_move_arity=3,
             multisat_lp_candidates_per_satellite=1,
+            trajectory_candidates=50_000,
+            pair_pool_size=32,
+            triple_samples=1_000,
+            triple_alternatives=12,
+            quadruple_samples=1_000,
+            quadruple_alternatives=6,
+            k_exchange_trajectories=20_000,
+            k_exchange_pool_size=32,
+            k_exchange_minimum_block=4,
+            k_exchange_maximum_block=24,
+            k_exchange_stagnation_evals=300_000,
             alns_candidate_count=512,
             alns_alternatives_per_satellite=12,
             alns_greedy_fraction=0.6,
@@ -109,16 +120,24 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
             "100000",
         )
 
-    def test_auto_cycle_visits_eight_non_hybrid_algorithms(self):
-        algorithm = "de"
+    def test_hard_auto_starts_with_incumbent_trajectory_sweep(self):
+        args = self.auto_args()
+        args.case = "hard"
+        command = build_search_command(args)
+        self.assertIn("benchmarks.run_incumbent_trajectory_sweep", command)
+        self.assertEqual(next_search_algorithm("hard", "incumbent-trajectory-sweep"), "de")
+
+    def test_auto_cycle_visits_eleven_non_hybrid_algorithms(self):
+        algorithm = "incumbent-trajectory-sweep"
         visited = [algorithm]
-        for _ in range(7):
+        for _ in range(10):
             algorithm = next_search_algorithm("hard", algorithm)
             visited.append(algorithm)
 
         self.assertEqual(
             visited,
             [
+                "incumbent-trajectory-sweep",
                 "de",
                 "coordinate-search",
                 "genetic",
@@ -127,13 +146,97 @@ class MainAlgorithmSelectionTests(unittest.TestCase):
                 "heuristic",
                 "lp-grid",
                 "multisat-grid",
+                "satellite-state-search",
+                "trajectory-pair-search",
             ],
         )
         self.assertTrue(all("hybrid" not in cycle for cycle in SEARCH_CYCLES.values()))
         self.assertIn("hybrid", ALGORITHMS)
 
+    def test_state_and_block_searches_are_selectable_from_main(self):
+        args = self.auto_args()
+        for algorithm, module in (
+            ("satellite-state-search", "benchmarks.run_satellite_state_search"),
+            ("trajectory-pair-search", "benchmarks.run_trajectory_pair_search"),
+        ):
+            command = build_search_command(args, algorithm, segment_number=2)
+            self.assertIn(module, command)
+            self.assertEqual(command[command.index("--evaluations") + 1], "5000000")
+
+    def test_constructive_greedy_is_selectable_from_main(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.algorithm = "constructive-greedy"
+        args.seed = 100
+
+        command = build_search_command(args, segment_number=3)
+
+        self.assertIn("constructive-greedy", ALGORITHMS)
+        self.assertEqual(
+            command[command.index("-m") + 1],
+            "benchmarks.run_constructive_search",
+        )
+        self.assertEqual(command[command.index("--evaluations") + 1], "5000000")
+        self.assertEqual(command[command.index("--local-candidates") + 1], "512")
+        self.assertEqual(command[command.index("--local-passes") + 1], "4")
+        self.assertEqual(command[command.index("--seed") + 1], "102")
+        self.assertEqual(command[command.index("--beam-width") + 1], "4")
+        self.assertEqual(command[command.index("--children-per-parent") + 1], "2")
+        self.assertEqual(
+            command_budget(command, "constructive-greedy"), 5_000_000
+        )
+
+    def test_incumbent_trajectory_sweep_is_selectable_from_main(self):
+        args = self.auto_args()
+        args.case = "hard"
+        args.algorithm = "incumbent-trajectory-sweep"
+        args.seed = 100
+
+        command = build_search_command(args, segment_number=3)
+
+        self.assertIn("incumbent-trajectory-sweep", ALGORITHMS)
+        self.assertIn("benchmarks.run_incumbent_trajectory_sweep", command)
+        self.assertEqual(command[command.index("--evaluations") + 1], "5000000")
+        self.assertEqual(command[command.index("--trajectory-candidates") + 1], "50000")
+        self.assertEqual(command[command.index("--pair-pool-size") + 1], "32")
+        self.assertEqual(command[command.index("--triple-samples") + 1], "1000")
+        self.assertEqual(command[command.index("--triple-alternatives") + 1], "12")
+        self.assertEqual(command[command.index("--quadruple-samples") + 1], "1000")
+        self.assertEqual(command[command.index("--quadruple-alternatives") + 1], "6")
+        self.assertEqual(
+            command[command.index("--target-score") + 1], "-1.605"
+        )
+        self.assertEqual(command[command.index("--seed") + 1], "102")
+        self.assertEqual(
+            command_budget(command, "incumbent-trajectory-sweep"), 5_000_000
+        )
+
+    def test_medium_bottleneck_exchange_is_selectable_from_main(self):
+        args = self.auto_args()
+        args.case = "medium"
+        args.algorithm = "medium-bottleneck-exchange"
+        args.seed = 321
+        args.target_score = -1.923260
+
+        command = build_search_command(args, segment_number=2)
+
+        self.assertIn("medium-bottleneck-exchange", ALGORITHMS)
+        self.assertIn("benchmarks.run_medium_bottleneck_exchange", command)
+        self.assertEqual(command[command.index("--case") + 1], "medium")
+        self.assertEqual(command[command.index("--evaluations") + 1], "5000000")
+        self.assertEqual(command[command.index("--trajectory-candidates") + 1], "20000")
+        self.assertEqual(command[command.index("--maximum-block") + 1], "24")
+        self.assertEqual(command[command.index("--target-score") + 1], "-1.92326")
+        self.assertEqual(command[command.index("--seed") + 1], "322")
+        self.assertEqual(
+            command_budget(command, "medium-bottleneck-exchange"), 5_000_000
+        )
+
     def test_rotation_recovers_safely_from_a_removed_saved_algorithm(self):
-        self.assertEqual(next_search_algorithm("hard", "hybrid"), "de")
+        self.assertEqual(
+            next_search_algorithm("hard", "hybrid"),
+            "incumbent-trajectory-sweep",
+        )
 
     def test_hybrid_uses_dimension_scaled_population(self):
         args = self.auto_args()

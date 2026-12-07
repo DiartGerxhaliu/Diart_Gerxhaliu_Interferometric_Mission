@@ -1,8 +1,7 @@
-"""Search a case segment from its shared best checkpoint with fcmaes BiteOpt.
+"""Search a case segment using fcmaes CR-FM-NES followed by BiteOpt.
 
-This is a separate experimental optimizer. It scores candidates with the
-shipped hard CPU evaluator and only saves candidates that pass the existing
-strict observation bounds check.
+This is a separate optimizer. It scores candidates with the case's supplied CPU
+evaluator and only saves candidates inside its decision-vector bounds.
 """
 
 from __future__ import annotations
@@ -24,10 +23,6 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from benchmarks.build_submission import save_candidate_progress
 from src.evaluation.cases import make_reference_problem
-from src.evaluation.constraints import (
-    is_inside_observation_bounds,
-    observation_position_maps,
-)
 
 
 def parse_args(argv=None):
@@ -41,6 +36,16 @@ def parse_args(argv=None):
     return parser.parse_args(argv)
 
 
+def evaluation_budgets(iterations, seed):
+    """Reproducibly split the segment budget between the two optimizers."""
+    if iterations < 2:
+        raise ValueError("fcmaes-bite requires at least two evaluations")
+    budget_seed, _ = np.random.SeedSequence(seed).spawn(2)
+    fraction = float(np.random.default_rng(budget_seed).uniform(0.1, 0.5))
+    first = min(iterations - 1, max(1, int(fraction * iterations)))
+    return first, iterations - first
+
+
 def run(args):
     if args.iterations <= 0:
         raise ValueError("iterations must be positive")
@@ -48,7 +53,6 @@ def run(args):
     case = "hard" if args.hard else args.case
     udp = make_reference_problem(case)
     n_sat = int(udp.n_sat)
-    maps = observation_position_maps(udp.stms, udp.inflation_factor)
     lower, upper = (np.asarray(v, dtype=np.float64) for v in udp.get_bounds())
     best_path = Path("results/cases") / f"{case}_min_best.npz"
     if not best_path.is_file():
@@ -59,14 +63,20 @@ def run(args):
     print_options = np.get_printoptions()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        from fcmaes.optimizer import Bite_cpp
+        from fcmaes.optimizer import crfmnes_bite
     np.set_printoptions(**print_options)
 
     args.log_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     log_path = args.log_dir / f"{case}_fcmaes-bite_{stamp}.log"
     started = time.perf_counter()
-    rng = np.random.default_rng(args.seed)
+    # fcmaes currently uses NumPy's legacy global RNG in a few internal
+    # helpers despite accepting an explicit Generator. Seed both sources and
+    # split streams for its optimizer and this segment's budget allocation.
+    np.random.seed(args.seed)
+    _, optimizer_seed = np.random.SeedSequence(args.seed).spawn(2)
+    rng = np.random.default_rng(optimizer_seed)
+    crfmnes_budget, bite_budget = evaluation_budgets(args.iterations, args.seed)
 
     def emit(log, message):
         print(message, flush=True)
@@ -82,9 +92,12 @@ def run(args):
         best_f = float(udp.fitness(best_x.tolist())[0])
         if not np.isclose(saved_f, best_f, rtol=1e-8, atol=1e-10):
             raise RuntimeError("Shared best checkpoint disagrees with CPU evaluator")
-        if not is_inside_observation_bounds(best_x, maps, n_sat):
-            raise RuntimeError("Shared best checkpoint fails observation bounds")
-        emit(log, f"fcmaes-bite; case={case}; start={best_f:.12g}; seed={args.seed}")
+        if np.any(best_x < lower) or np.any(best_x > upper):
+            raise RuntimeError("Shared best checkpoint violates ESA input bounds")
+        emit(
+            log,
+            f"fcmaes-crfmnes-bite; case={case}; start={best_f:.12g}; seed={args.seed}",
+        )
         evals = 0
         last_report = time.perf_counter()
 
@@ -94,8 +107,11 @@ def run(args):
             evals += 1
             # Keep the optimizer away from invalid regions. Such points are
             # never saved or treated as incumbents.
-            if not np.isfinite(x).all() or not is_inside_observation_bounds(
-                x, maps, n_sat
+            if (
+                not np.isfinite(x).all()
+                or x.shape != lower.shape
+                or np.any(x < lower)
+                or np.any(x > upper)
             ):
                 fitness = 0.0
             else:
@@ -125,12 +141,19 @@ def run(args):
                 last_report = now
             return fitness
 
-        optimizer = Bite_cpp(
+        optimizer = crfmnes_bite(
             max_evaluations=args.iterations,
-            guess=best_x,
+            popsize=31,
             stop_fitness=(
                 args.target_score if args.target_score is not None else -np.inf
             ),
+            crfm_max_evals=crfmnes_budget,
+            bite_max_evals=bite_budget,
+        )
+        emit(
+            log,
+            f"evaluation split: CR-FM-NES={crfmnes_budget:,}; "
+            f"BiteOpt={bite_budget:,}",
         )
         candidate, reported_f, used = optimizer.minimize(
             objective,
@@ -139,7 +162,12 @@ def run(args):
             rg=rng,
         )
         candidate = np.asarray(candidate, dtype=np.float64)
-        if is_inside_observation_bounds(candidate, maps, n_sat):
+        if (
+            candidate.shape == lower.shape
+            and np.isfinite(candidate).all()
+            and np.all(candidate >= lower)
+            and np.all(candidate <= upper)
+        ):
             candidate_f = float(udp.fitness(candidate.tolist())[0])
             if candidate_f < best_f:
                 save_candidate_progress(

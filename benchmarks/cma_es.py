@@ -48,7 +48,9 @@ class CMAES:
             1.0 - self.c1,
             2.0 * (mu_eff - 2.0 + 1.0 / mu_eff) / ((dimension + 2.0) ** 2 + mu_eff),
         )
-        self.damps = (
+        # Reflected steps shorten the effective path near box boundaries;
+        # slightly lower damping avoids shrinking too slowly in bounded runs.
+        self.damps = 0.95 * (
             1.0
             + self.cs
             + 2.0

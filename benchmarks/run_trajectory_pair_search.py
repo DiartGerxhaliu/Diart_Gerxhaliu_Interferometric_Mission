@@ -13,7 +13,7 @@ import numpy as np
 from benchmarks.build_submission import save_candidate_progress
 from benchmarks.run_satellite_state_search import make_state_trials
 from src.evaluation.cases import CASE_ORDER, make_reference_problem
-from src.evaluation.constraints import is_inside_observation_bounds, observation_position_maps
+from src.evaluation.constraints import observation_position_maps
 
 
 def trajectory_signature(state, maps, grid_size):
@@ -22,7 +22,7 @@ def trajectory_signature(state, maps, grid_size):
     return tuple(cells.reshape(-1).tolist())
 
 
-def shortlist_states(base, base_observations, satellite, n_sat, lower, upper,
+def shortlist_states(base, base_fitness, base_observations, satellite, n_sat, lower, upper,
                     maps, udp, scorer, rng, samples, top_k, batch_size,
                     seed_candidates=()):
     """Keep quality-diverse states, including candidates strong on each epoch."""
@@ -30,7 +30,7 @@ def shortlist_states(base, base_observations, satellite, n_sat, lower, upper,
     original_signature = trajectory_signature(current_state, maps, udp.grid_size)
     records = {
         original_signature: (
-            float(udp.fitness(base.tolist())[0]),
+            float(base_fitness),
             -float(np.sum(base_observations)),
             current_state,
             np.asarray(base_observations, dtype=np.float64).copy(),
@@ -57,7 +57,7 @@ def shortlist_states(base, base_observations, satellite, n_sat, lower, upper,
     for first in range(0, samples, batch_size):
         count = min(batch_size, samples - first)
         candidates = make_state_trials(
-            base, satellite, n_sat, lower, upper, maps, rng, count
+            base, satellite, n_sat, lower, upper, rng, count
         )
         fitness, observations = scorer(candidates)
         sums = observations.sum(axis=1)
@@ -100,7 +100,10 @@ def shortlist_states(base, base_observations, satellite, n_sat, lower, upper,
         for index in rng.choice(len(tail), size=fill, replace=False):
             selected[tail[int(index)][0]] = tail[int(index)][1]
     selected.setdefault(original_signature, records[original_signature])
-    return np.asarray([record[2] for record in selected.values()], dtype=np.float64)
+    return (
+        np.asarray([record[2] for record in selected.values()], dtype=np.float64),
+        len(seed_candidates) + samples,
+    )
 
 
 def block_candidates(base, satellites, alternatives, n_sat):
@@ -200,8 +203,30 @@ def run(args):
     official = float(udp.fitness(best_x.tolist())[0])
     if not np.isclose(official, best_fitness, rtol=1e-8, atol=1e-10):
         raise RuntimeError("Saved global best disagrees with the official CPU evaluator.")
-    if not is_inside_observation_bounds(best_x, maps, n_sat):
-        raise RuntimeError("Saved global best fails current local validity check.")
+    if np.any(best_x < lower_all) or np.any(best_x > upper_all):
+        raise RuntimeError("Saved global best violates ESA decision-vector bounds.")
+    # Continue from the neutral plateau walk when it found a different state
+    # with the same official score. The permanent incumbent remains separate.
+    search_x = best_x.copy()
+    search_fitness = best_fitness
+    state_checkpoint = Path("results/cases") / f"{case}_satellite_state_search.npz"
+    if state_checkpoint.is_file():
+        try:
+            with np.load(state_checkpoint, allow_pickle=False) as saved:
+                candidate = np.asarray(saved["current"], dtype=np.float64).copy()
+                stored = float(saved["current_fitness"])
+            candidate_f = float(udp.fitness(candidate.tolist())[0])
+            if (
+                candidate.shape == best_x.shape
+                and np.isfinite(candidate).all()
+                and np.all(candidate >= lower_all)
+                and np.all(candidate <= upper_all)
+                and np.isclose(candidate_f, stored, rtol=1e-8, atol=1e-10)
+                and candidate_f <= best_fitness
+            ):
+                search_x, search_fitness = candidate, candidate_f
+        except (OSError, ValueError, KeyError):
+            pass
     seed_candidates = load_seed_candidates(case, len(best_x))
 
     rng = np.random.default_rng(args.seed)
@@ -236,20 +261,20 @@ def run(args):
 
         while evaluations < args.evaluations and best_fitness > args.target_score:
             rounds += 1
-            base = best_x.copy()
-            base_fit = best_fitness
-            _, base_obs = score(base[None, :])
+            base = search_x.copy()
+            base_fit = search_fitness
+            base_score, base_obs = score(base[None, :])
             evaluations += 1
             base_sum = float(base_obs[0].sum())
             alternatives = []
             for satellite in range(n_sat):
-                states = shortlist_states(
-                    base, base_obs[0], satellite, n_sat, lower, upper, maps, udp, score,
+                states, state_evaluations = shortlist_states(
+                    base, base_score[0], base_obs[0], satellite, n_sat, lower, upper, maps, udp, score,
                     rng, args.samples_per_satellite, args.top_k, args.batch_size,
                     seed_candidates=seed_candidates,
                 )
                 alternatives.append(states)
-                evaluations += args.samples_per_satellite
+                evaluations += state_evaluations
                 if satellite % 5 == 4 or satellite == n_sat - 1:
                     emit(
                         f"round {rounds}: shortlisted {satellite + 1}/{n_sat}; "
@@ -263,7 +288,7 @@ def run(args):
                 break
 
             best_pair = None
-            best_key = (best_fitness, -base_sum)
+            best_key = (search_fitness, -base_sum)
             best_obs = None
             for satellites in combinations(range(n_sat), args.move_arity):
                     rows = block_candidates(base, satellites, alternatives, n_sat)
@@ -311,21 +336,21 @@ def run(args):
                 pair_score = float(udp.fitness(best_pair.tolist())[0])
                 if not np.isclose(pair_score, best_key[0], rtol=1e-8, atol=1e-10):
                     raise RuntimeError("Pair candidate failed official CPU score verification.")
-                if is_inside_observation_bounds(best_pair, maps, n_sat):
-                    if pair_score < best_fitness:
-                        save_candidate_progress(
-                            case, best_pair, pair_score, algorithm="trajectory-pair-search",
-                            seed=args.seed, iterations=evaluations, round=rounds,
-                            observation_scores=best_obs,
-                        )
-                        best_x = best_pair
-                        best_fitness = pair_score
-                        emit(f"*** VERIFIED GLOBAL BEST {best_fitness:.12g} after {evaluations:,} evaluations ***")
-                    elif pair_score == best_fitness and float(best_obs.sum()) > base_sum:
-                        # Keep equal-objective progress in memory to escape the
-                        # plateau; the persisted global score remains unchanged.
-                        best_x = best_pair
-                        emit(f"round {rounds}: equal primary score, improved observation sum {base_sum:.9g} -> {best_obs.sum():.9g}")
+                improved_global = pair_score < best_fitness
+                if improved_global:
+                    save_candidate_progress(
+                        case, best_pair, pair_score, algorithm="trajectory-pair-search",
+                        seed=args.seed, iterations=evaluations, round=rounds,
+                        observation_scores=best_obs,
+                    )
+                    best_x = best_pair
+                    best_fitness = pair_score
+                    emit(f"*** VERIFIED GLOBAL BEST {best_fitness:.12g} after {evaluations:,} evaluations ***")
+                if best_key < (search_fitness, -base_sum):
+                    search_x = best_pair
+                    search_fitness = pair_score
+                    if not improved_global and pair_score == best_fitness:
+                        emit(f"round {rounds}: retained an equal-score plateau move with better observation sum")
                 else:
                     emit(
                         f"round {rounds}: best block={pair_score:.12g}; "

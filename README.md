@@ -1,401 +1,78 @@
-# ESA SpOC-3 Interferometric Mission Optimizer
+# ESA SpOC-3 Interferometric Mission Optimisation
 
-A CUDA-accelerated Python search system for ESA's SpOC-3 Interferometric Mission challenge. The project optimizes independent satellite formations for three official cases, verifies candidates against the supplied Heyoka CPU evaluators, and writes ESA submission JSON files.
+This project develops and compares search algorithms for the European Space Agency's SpOC-3 Interferometric Mission challenge. It searches for satellite formations with high interferometric coverage and checks candidate submissions with the evaluator provided for each challenge case.
 
-> **Current status:** the saved hard candidate is `-1.5591909577632364` and medium is `-1.9101725163593102`. Run the official verifier before submission.
+## 1. What is the problem?
 
-## Cases
+For each case, the task is to choose position and velocity offsets for a set of satellites. The ESA evaluator propagates the formation to three observation times, projects the satellite positions onto the XY, XZ, and YZ planes, and scores the autocorrelation fill of those projections.
 
-| Case | ESA problem | Orbit | Satellites | Grid | Saved fitness |
-|---|---|---|---:|---:|---:|
-| Easy | `tiny-observatory-in-dro` | DRO | 5 | 11³ | `-0.142857142857` |
-| Medium | `large-observatory-in-dro` | DRO | 40 | 21³ | `-1.9101725163593102` |
-| Hard | `large-observatory-in-halo` | HALO | 40 | 21³ | `-1.5591909577632364` |
+The decision vector contains six blocks: `dx`, `dy`, `dz`, `dvx`, `dvy`, and `dvz`, with one value per satellite. Position offsets are bounded by `[-1, 1]`; velocity offsets are bounded by `[-10, 10]`.
 
-Fitness values come from the repository's candidate archives and ESA reference evaluators. Treat them as the current search incumbent, not a benchmark leaderboard.
-
-## How the optimizer works
-
-### Decision vector
-
-Each candidate is a flat float64 vector containing six blocks:
+The evaluator combines the three projection scores at each observation time and uses the weakest observation:
 
 ```text
-[dx satellites, dy satellites, dz satellites,
- dvx satellites, dvy satellites, dvz satellites]
+fitness = -min over observation times (Fxy + Fxz + Fyz)
 ```
 
-- Position inputs: `[-1, 1]`
-- Velocity inputs: `[-10, 10]`, with a configurable search velocity bound
-- Easy: 30 decision variables
-- Medium/hard: 240 decision variables
+The search **minimises** this fitness, so a more negative score is better. In this README, “time” means the challenge's objective score, not how long the program takes to run.
 
-### Evaluation
+| Case | Satellites | Grid | Problem | ESA evaluator file |
+|---|---:|---:|---|---|
+| Easy | 5 | 11 × 11 × 11 | `tiny-observatory-in-dro` | [`reference/spoc-3-interferometric-mission-tiny-observatory-in-dro-1711466574922.py`](reference/spoc-3-interferometric-mission-tiny-observatory-in-dro-1711466574922.py) |
+| Medium | 40 | 21 × 21 × 21 | `large-observatory-in-dro` | [`reference/spoc-3-interferometric-mission-large-observatory-in-dro-1711466585914.py`](reference/spoc-3-interferometric-mission-large-observatory-in-dro-1711466585914.py) |
+| Hard | 40 | 21 × 21 × 21 | `large-observatory-in-halo` | [`reference/esa_reference.py`](reference/esa_reference.py) |
 
-[`src/evaluation/cases.py`](src/evaluation/cases.py) loads the exact ESA reference problem for each case. It validates `heyoka==3.2.0` and rejects mismatches between the supplied evaluator and the repository's case metadata.
+The challenge overview is on the [ESA SpOC-3 challenge page](https://optimise.esa.int/challenge/spoc-3-interferometric-mission/About).
 
-[`src/evaluation/gpu.py`](src/evaluation/gpu.py) evaluates a batch of formations in PyTorch/CUDA:
+## 2. Best times found
 
-1. Propagates candidate satellite perturbations through the precomputed state-transition matrices.
-2. Converts positions to 3-D grid indices at the three observation times.
-3. Builds occupied volume grids.
-4. Projects the volume onto XY, XZ, and YZ planes.
-5. Measures the autocorrelation fill factor of each projection.
-6. Returns the negative sum of plane fill factors at the weakest observation.
+These are the best saved scores in this project, reevaluated on **7 December 2026** with the matching ESA CPU evaluator. The JSON submission vectors match their saved `.npz` checkpoint vectors, and the scores match as well.
 
-[`src/evaluation/constraints.py`](src/evaluation/constraints.py) rescales candidates to keep every propagated position strictly inside the observation bounds.
+| Case | Best score found | Current status |
+|---|---:|---|
+| Easy | **-0.142857142857** | Best saved candidate|
+| Medium | **-1.91017251636** | Best saved candidate|
+| Hard | **-1.60797144557** | Best saved candidate|
 
-### Search algorithms
+## 3. Algorithms used
 
-| Algorithm | Use |
+The project contains several search approaches. `main.py` can run a selected algorithm or use `auto`, which cycles through a case-specific list of algorithms. The default choices are coordinate search for easy, Differential Evolution for medium, and incumbent trajectory sweep for hard. The algorithms below have been run or are used in the current search code.
+
+| Algorithm | How it searches |
 |---|---|
-| `de` | Whole-satellite differential evolution with elite p-best guidance; archived basins seed both initialization and stagnation refreshes. |
-| `genetic` | Rank selection with satellite crossover, archive-seeded basin neighborhoods at initialization and refreshes, and broader mutations. |
-| `hybrid` | Shares a population between full CMA-ES batches and heavy-tailed annealing batches; only unmodified CMA samples update covariance. |
-| `heuristic` | Coverage-guided mutations using the weakest observation and satellite-specific grid guidance. |
-| `lp-grid` | Coverage-ranked grid best response; a GLOP linear program finds feasible states for target cells. |
-| `coordinate-search` | Directly explores grid-boundary transitions and selected-satellite changes. |
-| `multisat-grid` | Objective-ranked discrete search over all satellites with LP-feasible cell moves and bounded, diverse multi-satellite beam layers. |
-| `alns` | Adaptive destroy-and-repair over coordinated satellite neighborhoods, with GPU-scored complete formations and simulated-annealing acceptance. |
-| `fcmaes-bite` | BiteOpt bounded global search, restarted from the shared best at every launcher segment and scored with the official CPU evaluator. |
-| `auto` | Cycles through the configured case algorithms; the hard cycle includes `fcmaes-bite`. |
+| **Differential Evolution (`de`)** | Maintains a population of candidate formations. It combines differences between population members to create new candidates, then keeps candidates with better scores. This gives broad exploration of the continuous decision vector. |
+| **Genetic search (`genetic`, `balanced-genetic`)** | Selects candidate formations and creates new ones through mutation and recombination. The balanced variant adds mechanisms intended to preserve diversity in the population. |
+| **Coordinate search (`coordinate-search`)** | Makes local changes to selected decision variables, keeping a change when it improves the score. It is a direct way to refine an existing candidate. |
+| **Grid and multi-satellite search (`satellite-grid-sweep`, `multisat-grid`, `satellite-state-search`)** | Tries discrete grid positions or coordinated changes to one or more satellites, which can find improvements that single-variable continuous moves miss. |
+| **LP grid search (`lp-grid`)** | Builds a restricted set of candidate satellite states and uses a linear-programming formulation to select promising combinations, followed by evaluator checks. |
+| **Incumbent trajectory sweep (`incumbent-trajectory-sweep`)** | Starts from the best saved formation and tries replacing one, two, three, or four satellite trajectories. An improvement returns the search to smaller changes around the new incumbent. This is the current hard-case default. |
+| **Trajectory-pair search (`trajectory-pair-search`)** | Tests coordinated pairs of satellite trajectories as a focused neighborhood search. |
+| **Constructive greedy (`constructive-greedy`)** | Builds formations by adding trajectories with high marginal coverage, keeps several partial formations in a beam, and uses randomized destroy-and-repair steps to explore alternatives. This is the recent medium-case search implementation. |
+| **Satellite block annealing (`benchmarks/run_satellite_block_anneal.py`)** | Makes a batch of candidates by replacing a block of satellite states, from a few satellites up to the whole formation. Most replacements perturb the current states at different scales; some sample new bounded states. It takes the strongest trial, accepts improvements, and sometimes accepts a worse trial with a temperature-based probability so it can move out of a local optimum. It cools after an improvement and reheats after repeated unproductive iterations. Promising candidates are checked by the official CPU evaluator before being saved. This is a standalone CUDA experiment; it is not currently an option in `main.py --algorithm`. |
+| **Heuristic and basin search (`heuristic`, `cell-basin`)** | Applies problem-specific candidate rules or perturbs a candidate to explore nearby regions when local improvement stalls. |
+| **Adaptive large-neighborhood search (`alns`, `autonomous-hybrid`)** | Removes a group of satellites and rebuilds it using alternative trajectories. The hybrid version can accept some worse intermediate candidates to help escape local optima. |
 
-The official score is discrete. All population methods additionally rank by the sum of observation scores when the weakest-observation fitness ties, but this secondary score never replaces CPU fitness in saved candidates.
+The search code also contains experimental variants. A method being available does not mean it has produced the best result; the score changes recorded below show which runs actually saved an improvement.
 
-`hybrid` remains available for manual runs with a shared population, but is
-excluded from automatic rotation. An evaluation-credit schedule allocates
-whole batches to CMA-ES or dual annealing at the existing temperature-dependent
-annealing share. CMA covariance is updated only from CMA-generated candidates,
-preventing annealed visits from corrupting its direction/fitness feedback. The
-operators still compete through the same population and objective. Ineffective
-CMA restarts increase their wait interval (up to eight times the configured
-interval) and exploration scale; productive restarts shorten the interval and
-reduce the scale.
+## 4. Which algorithms improved the score?
 
-DE and genetic search report normalized population diversity and expand the
-recovery fraction when spread collapses. Unproductive recoveries wait longer
-before repeating; progress shortens that interval. Recovery replaces only part
-of the population and keeps the incumbent pinned, so it does not discard the
-current population or global best.
+The table gives examples of individual runs where the log records that the run improved and saved the best score. Each “from” value is the incumbent score at the start of that run; “to” is the best score recorded by its end. Scores are rounded here for readability. These are run-level improvements, not a controlled comparison of algorithm quality.
 
-`lp-grid` runs one search segment when selected directly; in `auto`, it runs
-once per cycle before moving to the next algorithm. Both grid algorithms are
-also independently selectable. LP-grid uses the official ESA state-transition
-matrices and discrete score, and only promotes candidates after official
-Heyoka CPU verification. Since `auto` now includes LP-grid, install its optional
-solver before starting:
+| Case | Algorithm | Score before → after | Recorded outcome |
+|---|---|---:|---|
+| Medium | Differential Evolution | -1.908983 → **-1.910173** | Saved a new project best. |
+| Medium | Genetic search | -1.829268 → **-1.856633** | Saved a new project best in that run. |
+| Hard | Differential Evolution | -1.410470 → **-1.411660** | Saved a new project best in that run. |
+| Hard | Coordinate search | -1.411660 → **-1.424747** | Refined the incumbent and saved the improvement. |
+| Hard | Historical `block-anneal` run | -1.506841 → **-1.509221** | A 5,000,000-evaluation run saved a better candidate; the launcher then CPU-checks candidates before updating the submission. This earlier run predates the standalone script described above, so it demonstrates that the earlier block-annealing variant improved the score, not that the current standalone script reproduced that result. It was later surpassed. ([run log](results/logs/hard_block-anneal_segment0010_20261122_205815_337079.log)) |
+| Hard | Incumbent trajectory sweep | -1.605592 → **-1.607971** | Saved the current hard best; the log marks the improvement CPU-verified. |
 
-```powershell
-& $python -m pip install -r requirements-lp.txt
-& $python -u main.py --hard --algorithm lp-grid --lp-limit 50000
-```
+The strongest recent hard improvement came from changing two satellite trajectories together. The sweep log records the score improving first to `-1.606782`, then to `-1.607971`, with both steps marked CPU-verified. This is a concrete example of why coordinated moves can help after single-satellite local search has plateaued.
 
-The hard auto cycle also uses the optional fcmaes BiteOpt search. Install its
-dependency with `python -m pip install -r requirements-fcmaes.txt`, or select it
-directly:
+### Reproducibility and files
 
-```powershell
-& $python -u main.py --hard --algorithm fcmaes-bite --iterations 5000000 --target-score -1.6
-```
+Each case's evaluation-ready submission is stored in `results/submissions/` as `<case>_min_submission.json`. The saved best vector and score are stored in `results/cases/<case>_min_best.npz`. Per-run logs in `results/logs/` record the algorithm, starting incumbent, progress, and whether the run saved an improvement.
 
-Each BiteOpt segment reloads `results/cases/hard_min_best.npz`; verified
-improvements are written atomically to that shared checkpoint and the hard
-submission JSON is refreshed by `main.py` after the segment completes.
+The case-to-evaluator mapping is defined in [`src/evaluation/cases.py`](src/evaluation/cases.py). The main search launcher is [`main.py`](main.py). The saved JSON submissions were reevaluated with their case-specific CPU evaluators; syntax compilation of `main.py` and the current constructive search file passed. Unit-test suites were not run for this README update.
 
-## Quick start
-
-Create or activate the documented ESA environment, then run from the repository root:
-
-```powershell
-$python = 'C:\Users\User\miniforge3\envs\esa_official_311\python.exe'
-& $python -u main.py --hard
-```
-
-The continuous launcher defaults to the case-specific algorithm:
-
-```powershell
-& $python -u main.py --easy
-& $python -u main.py --medium
-& $python -u main.py --hard
-```
-
-Select an algorithm explicitly:
-
-```powershell
-& $python -u main.py --hard --algorithm genetic
-& $python -u main.py --hard --algorithm de
-& $python -u main.py --hard --algorithm coordinate-search
-& $python -u main.py --hard --algorithm hybrid
-& $python -u main.py --hard --algorithm heuristic
-& $python -u main.py --hard --shared-archive
-& $python -u main.py --medium --algorithm multisat-grid --iterations 100000
-& $python -u main.py --hard --algorithm multisat-grid --multisat-beam-width 16 --multisat-candidate-limit 6 --multisat-max-move-arity 3
-& $python -u main.py --hard --algorithm lp-grid --lp-limit 50000 --lp-improvements 1
-& $python -u main.py --hard --algorithm alns --iterations 100000 --seed 239817
-```
-
-`main.py` writes each completed segment to `results/logs/`, then updates a submission only after CPU verification. Press Ctrl+C to stop a continuous run.
-
-ALNS is deliberately excluded from automatic rotation and runs once when
-selected. It is also independently runnable; the default temperature is
-calibrated from the median positive fitness delta in the first batch to target
-35% acceptance for a representative worsening move. Stagnation reheats target
-65% acceptance for that same observed delta, providing a data-derived maximum
-temperature. Reheating occurs only when a global-stagnation stage is crossed;
-elite diversification does not reset temperature. Progress logs report both
-temperature bounds and observed worsening-move acceptance statistics:
-
-```powershell
-& $python -u -m benchmarks.run_alns --case hard --evaluations 100000 --seed 239817
-```
-
-Each run saves an atomic checkpoint and detailed statistics alongside its
-experiment result. Resume an interrupted run with the checkpoint path printed
-by the runner; its saved RNG, current formation, global best, cache, archive,
-adaptive operator weights, temperature, and remaining budget are restored:
-
-```powershell
-& $python -u -m benchmarks.run_alns --resume results/experiments/<run>.checkpoint.npz
-```
-
-The evaluation budget and adaptive parameters remain those in the checkpoint
-unless a larger total budget is explicitly supplied with `--evaluations`.
-
-Multisat-grid retains multiple geometry- and coverage-guided moves per
-satellite, adds LP-feasible alternatives while protecting the satellite's
-other observation cells, and evaluates coordinated pairs and deeper beam
-layers even when a single move improves fitness. Configure its search with
-`--multisat-beam-width`, `--multisat-candidate-limit`,
-`--multisat-compound-limit`, `--multisat-max-move-arity`, and
-`--multisat-lp-candidates-per-satellite`. Defaults keep the segment evaluation
-budget unchanged.
-
-## Direct fixed-budget runs
-
-For experiments and fair algorithm comparisons, invoke the population runner directly. A fixed run retains only that algorithm's population and random state for the full budget.
-
-```powershell
-& $python -u -m benchmarks.run_optimization `
-  --case hard `
-  --algorithm de `
-  --iterations 10000000 `
-  --population-size 4096 `
-  --batch-size 2048 `
-  --restart-after 100 `
-  --seed 239817
-```
-
-Genetic search:
-
-```powershell
-& $python -u -m benchmarks.run_optimization `
-  --case hard `
-  --algorithm genetic `
-  --iterations 20000000 `
-  --population-size 1024 `
-  --batch-size 2048 `
-  --restart-after 50 `
-  --temperature 0.35 `
-  --seed 239820
-```
-
-Run coordinate search directly:
-
-```powershell
-& $python -u -m benchmarks.run_coordinate_search `
-  --case hard `
-  --evaluations 10000000 `
-  --batch-size 2048 `
-  --seed 777
-```
-
-The experimental discrete multi-satellite search targets 3D grid cells by
-their combined projected-difference gain, then scores unique configurations
-in GPU batches. Each result is checked with the official CPU evaluator and
-saved separately under `results/experiments/`. It checkpoints each new best
-and verifies/saves the best-so-far candidate on Ctrl+C. Run it through
-`main.py` to promote a strictly better verified candidate automatically; use
-the standalone runner when you need to choose a custom initial candidate:
-
-```powershell
-& $python -u -m benchmarks.run_grid_pair_search `
-  --case hard `
-  --evaluations 100000 `
-  --batch-size 2048 `
-  --seed 239821 `
-  --promote
-```
-
-The standalone random-search tool is also available:
-
-```powershell
-& $python -u -m benchmarks.run_random_search --case hard --evaluations 10000000
-```
-
-Use a fresh seed and a separate checkpoint path for each independent experiment. The saved RNG state is not a population checkpoint; only the incumbent candidate and RNG stream are restored.
-
-## Search budgets and behavior
-
-The base budgets are implemented in [`main.py`](main.py):
-
-- `auto`: standard methods start at 5 million evaluations; LP-grid starts at
-  50,000 solver calls and multisat-grid at 100,000 evaluations. Auto adapts each
-  algorithm's next block from completed results: stagnation preserves at least
-  the base budget, while an improvement can raise it by 25% or 50%. Budgets are
-  bounded between base and 2x base. On first use, the controller bootstraps
-  from up to four recent completed logs and persists metrics, full-cycle
-  stagnation, and recovery history in
-  `results/cases/<case>_auto_budget_state.json`.
-- Explicit coordinate search: 10 million evaluations unless `--iterations` is supplied.
-- Multisat-grid: 100,000 evaluations unless `--iterations` is supplied.
-- LP-grid: 50,000 LP calls unless `--lp-limit` or `--iterations` is supplied.
-
-`--iterations` overrides the segment budget for every algorithm and disables
-auto adaptation; for LP-grid, it counts LP solver calls rather than candidate
-fitness evaluations. Use `--fixed-auto-budgets` to keep auto at its base limits.
-Auto global-stagnation tracking and recovery remain active with fixed budgets.
-After three stagnant complete cycles (all six automatic algorithms), recovery
-diversification escalates through wide, basin-focused, and satellite-focused
-strategies. The interval is configurable with `--recovery-stage-cycles`; global
-improvements reset recovery intensity. The cycle and recovery history survive
-restarts. Legacy scheduler entries for `hybrid` are ignored for rotation while
-their saved per-algorithm budget history is retained.
-- Explicit hard DE: 10 million evaluations unless `--iterations` is supplied.
-- Other explicit population searches: 2 million evaluations unless `--iterations` is supplied.
-
-Hybrid progress reports operator, diversity, stagnation, improvement count,
-throughput, and CMA restart effectiveness about every 5,000 evaluations.
-Auto logs also record score gain, completed evaluations/calls, elapsed time,
-and seconds per evaluation.
-
-Useful `main.py` options:
-
-```text
---iterations N       Override the per-segment budget
---fixed-auto-budgets Keep auto at the default segment budgets
---recovery-stage-cycles N  Stagnant full auto cycles per recovery stage (default 3)
---shared-archive     Share diverse elites across population-search segments
---batch-size N       GPU batch size
---population-size N  Population size
---seed N             Base seed or fixed population seed
---restart-after N    Stagnation generations before refresh/restart
---temperature F      Genetic parent-selection temperature
---velocity-bound F   Search-space velocity bound
---target-score F     Stop the cutoff after this best score is reached
---resume-rng PATH    Resume a population RNG checkpoint
---rng-jump N         Advance the RNG stream
---lp-limit N         LP calls for the one-shot lp-grid search
---lp-improvements N  Accepted improvements for lp-grid
---lp-epsilon F       Interior margin for lp-grid feasibility constraints
-```
-
-`--target-score` is not a termination flag. Once the target is reached, it removes the score cutoff and the continuous run continues.
-
-`--shared-archive` opts population algorithms into a separate per-case elite
-archive. It merges up to 64 current population candidates per segment, retains
-at most 12 quality-ranked but distinct basins, and inserts only a small subset
-into later populations; it does not replace an algorithm's population. It is
-disabled by default and does not change the official best candidate.
-
-## Practical experiment strategy
-
-Historical hard/medium logs show that several methods plateau for repeated
-full blocks. Auto preserves each method's base budget during stagnation and
-escalates diversification only after complete seven-algorithm cycles without a
-new global best. Use `--fixed-auto-budgets` for controlled fixed-allocation runs.
-
-- Change seeds for basin diversity; repeating the incumbent/RNG checkpoint may repeat the same plateau.
-- Use genetic or DE for broad search, coordinate search for grid-boundary refinement, and the hybrid for covariance-guided exploration with annealed basin escapes.
-- Compare results at equal evaluation budgets and seeds, not just total wall-clock time.
-- One GPU search should be the default on the RTX 5070 Laptop GPU because search processes contend for the same device memory and may reduce throughput.
-
-## Verification and submission
-
-CPU-verify every saved candidate and regenerate the three submission JSON files:
-
-```powershell
-& $python -m benchmarks.build_submission
-```
-
-`build_submission.py`:
-
-- Loads the official UDP for each case.
-- Checks candidate shape and ESA input bounds.
-- Checks all observation-space feasibility constraints.
-- Evaluates the candidate on the CPU reference implementation.
-- Confirms it matches the saved GPU fitness.
-- Writes `results/submissions/<case>_min_submission.json`.
-
-This command does not upload candidates to ESA.
-
-## Saved artifacts
-
-| Path | Purpose |
-|---|---|
-| `results/cases/<case>_min_best.npz` | Current best candidate, fitness, and run metadata. |
-| `results/cases/<case>_optimizer_rng.npz` | Population RNG checkpoint. |
-| `results/cases/<case>_boundary_checkpoint.npz` | Coordinate-search incumbent and stagnation state. |
-| `results/cases/<case>_coordinate_checkpoint.npz` | Coordinate-search auxiliary state. |
-| `results/cases/<case>_random_checkpoint.npz` | Random-search state. |
-| `results/submissions/<case>_min_submission.json` | ESA submission payload. |
-| `results/logs/*.log` | Search stdout, progress, interruptions, and final summaries. |
-
-Candidate improvements are protected by file locks in `save_candidate_progress()`. Interrupted runs preserve completed candidate improvements, while an unfinished segment may not have a newly saved RNG checkpoint.
-
-## Tests and GPU diagnostics
-
-Focused unit tests:
-
-```powershell
-& $python -m unittest `
-  benchmarks.test_population_algorithms `
-  benchmarks.test_cma_es `
-  benchmarks.test_coverage_heuristic `
-  benchmarks.test_main_algorithm_selection `
-  benchmarks.test_coordinate_search_restart `
-  benchmarks.test_candidate_save
-```
-
-Additional GPU diagnostics:
-
-```powershell
-& $python benchmarks.compare_gpu
-& $python benchmarks.benchmark_batch
-& $python benchmarks.test_autocorrelation
-& $python benchmarks.test_pygmo_gpu
-```
-
-## Repository layout
-
-```text
-main.py                         Continuous case and algorithm launcher
-benchmarks/
-  run_optimization.py           CUDA population search runner
-  run_coordinate_search.py      Grid-boundary coordinate search
-  run_grid_pair_search.py       Discrete multi-satellite search experiment
-  run_random_search.py          Independent random search
-  discrete_local_search.py      Exact grid-difference scoring and moves
-  coverage_heuristic.py         Coverage-guided heuristic
-  cma_es.py                     Full-covariance CMA-ES
-  build_submission.py           CPU verification and ESA JSON generation
-  test_*.py                     Unit, algorithm, and launcher tests
-src/evaluation/
-  cases.py                      ESA case metadata and reference loading
-  gpu.py                        Batched PyTorch/CUDA evaluator
-  constraints.py                Observation-bound enforcement
-  objectives.py                 CPU observation scores
-reference/                      Supplied ESA/Heyoka reference evaluators
-results/cases/                  Saved candidates and optimizer checkpoints
-results/submissions/            ESA-ready JSON submissions
-results/logs/                   Segment logs and experiment history
-```
-
-## Environment
-
-- Python 3.11 (documented environment: `esa_official_311`)
-- NumPy
-- CUDA-enabled PyTorch
-- `heyoka==3.2.0`
-- CUDA-capable NVIDIA GPU
-
-The existing test environment is an NVIDIA GeForce RTX 5070 Laptop GPU.
+The most recent medium search stopped before using its full evaluation budget and did not improve the saved score. No optimizer is currently running. The official evaluator files in `reference/` were not modified during this work.

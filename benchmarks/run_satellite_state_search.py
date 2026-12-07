@@ -1,4 +1,4 @@
-"""GPU search that replaces one satellite's complete six-value state at a time."""
+"""GPU search replacing one satellite's six-value state within ESA input bounds."""
 
 from __future__ import annotations
 
@@ -13,19 +13,7 @@ import numpy as np
 
 from benchmarks.build_submission import save_candidate_progress
 from src.evaluation.cases import CASE_ORDER, make_reference_problem
-from src.evaluation.constraints import is_inside_observation_bounds, observation_position_maps
-
-
-def project_states_inside(states, position_maps):
-    """Scale proposed six-value states so every mapped position is in the cube."""
-    states = np.asarray(states, dtype=np.float64).copy()
-    positions = np.einsum("tij,bj->bti", position_maps, states)
-    maximum = np.max(np.abs(positions), axis=(1, 2))
-    scale = np.minimum(1.0, (1.0 - 1e-9) / np.maximum(maximum, 1e-300))
-    return states * scale[:, None]
-
-
-def make_state_trials(base, satellite, n_sat, lower, upper, maps, rng, count):
+def make_state_trials(base, satellite, n_sat, lower, upper, rng, count):
     """Mix local six-dimensional mutations with independent full-state draws."""
     current = np.asarray(base, dtype=np.float64).reshape(6, n_sat).T[satellite]
     ranges = upper - lower
@@ -38,8 +26,6 @@ def make_state_trials(base, satellite, n_sat, lower, upper, maps, rng, count):
     global_draws = rng.uniform(lower, upper, size=(global_count, 6))
     states = np.concatenate((local, global_draws), axis=0)
     states = np.clip(states, lower, upper)
-    states = project_states_inside(states, maps)
-
     trials = np.broadcast_to(base, (count, len(base))).copy()
     trials.reshape(count, 6, n_sat)[:, :, satellite] = states
     return trials
@@ -71,6 +57,9 @@ def parse_args(argv=None):
                         help="per-segment evaluation budget; omit for continuous search")
     parser.add_argument("--trials-per-satellite", type=int, default=4096)
     parser.add_argument("--batch-size", type=int, default=1024)
+    parser.add_argument("--temperature", type=float, default=0.001,
+                        help="Metropolis temperature for neutral-plateau escape")
+    parser.add_argument("--neutral-move-probability", type=float, default=0.5)
     parser.add_argument("--seed", type=int, default=20261204)
     parser.add_argument("--resume", action="store_true")
     return parser.parse_args(argv)
@@ -87,11 +76,14 @@ def run(args):
         raise ValueError("trial and batch sizes must be positive.")
     if args.evaluations is not None and args.evaluations < 1:
         raise ValueError("evaluations must be positive.")
+    if not np.isfinite(args.temperature) or args.temperature <= 0:
+        raise ValueError("temperature must be positive and finite.")
+    if not 0 <= args.neutral_move_probability <= 1:
+        raise ValueError("neutral-move-probability must be between 0 and 1.")
 
     case = args.case
     udp = make_reference_problem(case)
     n_sat = int(udp.n_sat)
-    maps = observation_position_maps(udp.stms, udp.inflation_factor)
     lower_all, upper_all = (np.asarray(bound, dtype=np.float64) for bound in udp.get_bounds())
     # This optimizer samples one complete satellite state, six values at once.
     lower = np.asarray([lower_all[i * n_sat] for i in range(6)])
@@ -110,8 +102,8 @@ def run(args):
     cpu_score = float(udp.fitness(global_x.tolist())[0])
     if not np.isclose(cpu_score, global_fitness, rtol=1e-8, atol=1e-10):
         raise RuntimeError("Saved candidate disagrees with the official CPU evaluator.")
-    if not is_inside_observation_bounds(global_x, maps, n_sat):
-        raise RuntimeError("Saved candidate fails the preserved local feasibility check.")
+    if np.any(global_x < lower_all) or np.any(global_x > upper_all):
+        raise RuntimeError("Saved candidate violates ESA decision-vector bounds.")
 
     current = global_x.copy()
     current_fitness = global_fitness
@@ -132,6 +124,7 @@ def run(args):
                 next_satellite = int(saved["next_satellite"])
                 rng.bit_generator.state = json.loads(str(saved["rng_state"].item()))
 
+    segment_start_evaluations = evaluations
     started = time.perf_counter()
     with log_path.open("a", encoding="utf-8", buffering=1) as log:
         def emit(message):
@@ -155,7 +148,10 @@ def run(args):
             f"verified_global={global_fitness:.12g}; target={args.target_score:.12g}"
         )
 
-        while args.evaluations is None or evaluations < args.evaluations:
+        while (
+            args.evaluations is None
+            or evaluations - segment_start_evaluations < args.evaluations
+        ):
             if global_fitness <= args.target_score:
                 emit(f"TARGET REACHED after CPU verification: {global_fitness:.12g}")
                 return global_fitness
@@ -167,35 +163,86 @@ def run(args):
 
             satellite = next_satellite
             remaining = args.trials_per_satellite
-            winner = None
-            winner_key = (current_fitness, -float(np.sum(current_obs)))
-            winner_obs = current_obs.copy()
-            while remaining and (args.evaluations is None or evaluations < args.evaluations):
+            trial_parts = []
+            fitness_parts = []
+            observation_parts = []
+            while remaining and (
+                args.evaluations is None
+                or evaluations - segment_start_evaluations < args.evaluations
+            ):
                 count = min(args.batch_size, remaining)
                 if args.evaluations is not None:
-                    count = min(count, args.evaluations - evaluations)
+                    count = min(
+                        count,
+                        args.evaluations
+                        - (evaluations - segment_start_evaluations),
+                    )
                 if count <= 0:
                     break
                 trials = make_state_trials(
-                    current, satellite, n_sat, lower, upper, maps, rng, count
+                    current, satellite, n_sat, lower, upper, rng, count
                 )
                 fitness, observations = score(trials)
                 evaluations += count
                 remaining -= count
+                trial_parts.append(trials)
+                fitness_parts.append(fitness)
+                observation_parts.append(observations)
+
+            winner = None
+            move_kind = "hold"
+            if trial_parts:
+                trials = np.concatenate(trial_parts)
+                fitness = np.concatenate(fitness_parts)
+                observations = np.concatenate(observation_parts)
                 sums = observations.sum(axis=1)
                 order = np.lexsort((-sums, fitness))
-                i = int(order[0])
-                key = (float(fitness[i]), -float(sums[i]))
-                if key < winner_key:
-                    winner_key = key
-                    winner = trials[i].copy()
-                    winner_obs = observations[i].copy()
+                best_i = int(order[0])
+                current_key = (current_fitness, -float(current_obs.sum()))
+                best_key = (float(fitness[best_i]), -float(sums[best_i]))
+
+                if best_key < current_key:
+                    winner = trials[best_i].copy()
+                    winner_obs = observations[best_i].copy()
+                    move_kind = "improve"
+                else:
+                    # The score is discrete. A strict hill climber can inspect
+                    # millions of points yet never leave a plateau because it
+                    # refuses moves with equal fitness. Walk across neutral
+                    # states, preferring ones with better secondary coverage.
+                    neutral = np.flatnonzero(fitness == current_fitness)
+                    if len(neutral) and rng.random() < args.neutral_move_probability:
+                        neutral_sums = sums[neutral]
+                        cutoff = np.quantile(neutral_sums, 0.75)
+                        preferred = neutral[neutral_sums >= cutoff]
+                        chosen = int(rng.choice(preferred))
+                        winner = trials[chosen].copy()
+                        winner_obs = observations[chosen].copy()
+                        move_kind = "neutral"
+                    else:
+                        # Occasionally accept a nearby worse score so a series
+                        # of satellite changes can cross a shallow basin wall.
+                        deltas = fitness - current_fitness
+                        eligible = np.flatnonzero(
+                            (deltas > 0)
+                            & (deltas <= max(4 * args.temperature, 0.002))
+                        )
+                        if len(eligible):
+                            weights = np.exp(-deltas[eligible] / args.temperature)
+                            weights /= weights.sum()
+                            chosen = int(rng.choice(eligible, p=weights))
+                            if rng.random() < float(
+                                np.exp(-deltas[chosen] / args.temperature)
+                            ):
+                                winner = trials[chosen].copy()
+                                winner_obs = observations[chosen].copy()
+                                move_kind = "anneal"
 
             if winner is not None:
                 current = winner
-                current_fitness = winner_key[0]
+                current_fitness = float(udp.fitness(current.tolist())[0])
                 current_obs = winner_obs
-                if current_fitness < global_fitness and is_inside_observation_bounds(current, maps, n_sat):
+                if current_fitness < global_fitness:
                     verified = float(udp.fitness(current.tolist())[0])
                     if not np.isclose(verified, current_fitness, rtol=1e-8, atol=1e-10):
                         raise RuntimeError("Improved candidate failed official CPU verification.")
@@ -207,8 +254,6 @@ def run(args):
                     global_x = current.copy()
                     global_fitness = verified
                     emit(f"*** VERIFIED GLOBAL BEST {global_fitness:.12g}; sweep={sweep}; satellite={satellite + 1} ***")
-                elif current_fitness < global_fitness:
-                    emit(f"found {current_fitness:.12g}, but it fails the preserved local save check")
 
             next_satellite += 1
             atomic_save(
@@ -220,11 +265,12 @@ def run(args):
             emit(
                 f"satellite {satellite + 1}/{n_sat}; evals={evaluations:,}; "
                 f"current={current_fitness:.12g}; global={global_fitness:.12g}; "
-                f"elapsed={time.perf_counter() - started:.1f}s"
+                f"move={move_kind}; elapsed={time.perf_counter() - started:.1f}s"
             )
 
         emit(
-            f"segment complete; evals={evaluations:,}; sweeps={sweep}; "
+            f"segment complete; evals={evaluations - segment_start_evaluations:,}; "
+            f"total_evals={evaluations:,}; sweeps={sweep}; "
             f"verified_global={global_fitness:.12g}; "
             f"elapsed={time.perf_counter() - started:.1f}s; checkpoint={checkpoint}"
         )

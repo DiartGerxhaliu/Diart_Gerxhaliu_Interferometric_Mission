@@ -1,6 +1,7 @@
 """Run an ESA case optimizer and update its submission when the score improves."""
 
 import argparse
+import importlib.util
 import json
 import re
 import subprocess
@@ -43,11 +44,16 @@ ALGORITHMS = (
     "autonomous-hybrid",
     "cell-basin",
     "fcmaes-bite",
+    "satellite-state-search",
+    "trajectory-pair-search",
+    "constructive-greedy",
+    "incumbent-trajectory-sweep",
+    "medium-bottleneck-exchange",
 )
 DEFAULT_ALGORITHMS = {
     "easy": "coordinate-search",
     "medium": "de",
-    "hard": "de",
+    "hard": "incumbent-trajectory-sweep",
 }
 SEARCH_CYCLES = {
     "easy": (
@@ -69,10 +75,12 @@ SEARCH_CYCLES = {
         "heuristic",
         "lp-grid",
         "multisat-grid",
+        "satellite-state-search",
+        "trajectory-pair-search",
     ),
     "hard": (
+        "incumbent-trajectory-sweep",
         "de",
-        "fcmaes-bite",
         "coordinate-search",
         "genetic",
         "balanced-genetic",
@@ -80,6 +88,8 @@ SEARCH_CYCLES = {
         "heuristic",
         "lp-grid",
         "multisat-grid",
+        "satellite-state-search",
+        "trajectory-pair-search",
     ),
 }
 
@@ -139,6 +149,52 @@ def parse_args():
     parser.add_argument(
         "--multisat-lp-candidates-per-satellite", type=int, default=1
     )
+    parser.add_argument(
+        "--trajectory-candidates",
+        type=int,
+        default=50_000,
+        help="grid-pair trajectories to test per satellite for incumbent sweeps",
+    )
+    parser.add_argument(
+        "--pair-pool-size",
+        type=int,
+        default=32,
+        help="single-satellite alternatives retained for coordinated pair sweeps",
+    )
+    parser.add_argument(
+        "--triple-samples",
+        type=int,
+        default=1_000,
+        help="three-satellite blocks sampled after pair search stalls",
+    )
+    parser.add_argument(
+        "--triple-alternatives",
+        type=int,
+        default=12,
+        help="replacement trajectories tested per satellite in each triple",
+    )
+    parser.add_argument(
+        "--quadruple-samples",
+        type=int,
+        default=1_000,
+        help="four-satellite blocks sampled after triple search stalls",
+    )
+    parser.add_argument(
+        "--quadruple-alternatives",
+        type=int,
+        default=6,
+        help="replacement trajectories tested per satellite in each quadruple",
+    )
+    parser.add_argument("--k-exchange-trajectories", type=int, default=20_000)
+    parser.add_argument("--k-exchange-pool-size", type=int, default=32)
+    parser.add_argument("--k-exchange-minimum-block", type=int, default=1)
+    parser.add_argument("--k-exchange-maximum-block", type=int, default=40)
+    parser.add_argument("--k-exchange-stagnation-evals", type=int, default=500_000)
+    parser.add_argument("--constructive-build-candidates", type=int, default=512)
+    parser.add_argument("--constructive-local-candidates", type=int, default=512)
+    parser.add_argument("--constructive-local-passes", type=int, default=4)
+    parser.add_argument("--constructive-beam-width", type=int, default=4)
+    parser.add_argument("--constructive-children-per-parent", type=int, default=2)
     parser.add_argument("--alns-candidate-count", type=int, default=512)
     parser.add_argument("--alns-alternatives-per-satellite", type=int, default=12)
     parser.add_argument("--alns-greedy-fraction", type=float, default=0.6)
@@ -247,14 +303,11 @@ def validate_auto_dependencies(args):
             "Auto includes lp-grid, which requires GLOP from OR-Tools. "
             "Install it with: python -m pip install -r requirements-lp.txt"
         )
-    if args.algorithm == "auto" and "fcmaes-bite" in SEARCH_CYCLES[args.case]:
-        try:
-            import fcmaes  # noqa: F401
-        except ImportError as exc:
-            raise SystemExit(
-                "Auto includes fcmaes-bite, which requires fcmaes. Install it with: "
-                "python -m pip install -r requirements-fcmaes.txt"
-            ) from exc
+    if args.algorithm == "fcmaes-bite" and importlib.util.find_spec("fcmaes") is None:
+        raise SystemExit(
+            "fcmaes-bite requires fcmaes. Install it with: "
+            "python -m pip install -r requirements-fcmaes.txt"
+        )
 
 
 def build_search_command(
@@ -281,6 +334,17 @@ def build_search_command(
     cell_basin_search = selected_algorithm == "cell-basin"
     alns_search = selected_algorithm == "alns"
     fcmaes_bite_search = selected_algorithm == "fcmaes-bite"
+    satellite_state_search = selected_algorithm == "satellite-state-search"
+    trajectory_pair_search = selected_algorithm == "trajectory-pair-search"
+    constructive_greedy_search = selected_algorithm == "constructive-greedy"
+    incumbent_trajectory_sweep = (
+        selected_algorithm == "incumbent-trajectory-sweep"
+    )
+    medium_bottleneck_exchange = (
+        selected_algorithm == "medium-bottleneck-exchange"
+    )
+    if medium_bottleneck_exchange and args.case != "medium":
+        raise ValueError("medium-bottleneck-exchange only supports --medium.")
     if args.rng_jump < 0:
         raise ValueError("rng-jump must be non-negative.")
     if args.iterations is not None and args.iterations <= 0:
@@ -293,6 +357,9 @@ def build_search_command(
             or alns_search
             or greedy_de_search
             or cell_basin_search
+            or constructive_greedy_search
+            or incumbent_trajectory_sweep
+            or medium_bottleneck_exchange
         )
         and args.algorithm != "auto"
         and (args.resume_rng is not None or args.rng_jump)
@@ -318,6 +385,14 @@ def build_search_command(
     elif alns_search or greedy_de_search or cell_basin_search:
         budget = 100_000
     elif fcmaes_bite_search:
+        budget = 5_000_000
+    elif satellite_state_search or trajectory_pair_search:
+        budget = 5_000_000
+    elif constructive_greedy_search:
+        budget = 5_000_000
+    elif incumbent_trajectory_sweep:
+        budget = 5_000_000
+    elif medium_bottleneck_exchange:
         budget = 5_000_000
     elif args.algorithm == "auto":
         budget = 5_000_000
@@ -348,7 +423,135 @@ def build_search_command(
         else:
             population_size = 256
 
-    if fcmaes_bite_search:
+    if medium_bottleneck_exchange:
+        seed = (args.seed if args.seed is not None else 20261285) + segment_number - 1
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_medium_bottleneck_exchange",
+            "--case",
+            "medium",
+            "--evaluations",
+            str(budget),
+            "--batch-size",
+            str(min(512, args.batch_size)),
+            "--trajectory-candidates",
+            str(args.k_exchange_trajectories),
+            "--pool-size",
+            str(args.k_exchange_pool_size),
+            "--minimum-block",
+            str(args.k_exchange_minimum_block),
+            "--maximum-block",
+            str(args.k_exchange_maximum_block),
+            "--stagnation-evals",
+            str(args.k_exchange_stagnation_evals),
+            "--seed",
+            str(seed),
+            "--target-score",
+            str(args.target_score if args.target_score is not None else -1e9),
+        ]
+    elif incumbent_trajectory_sweep:
+        seed = (args.seed if args.seed is not None else 20261230) + segment_number - 1
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_incumbent_trajectory_sweep",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--trajectory-candidates",
+            str(args.trajectory_candidates),
+            "--pair-pool-size",
+            str(args.pair_pool_size),
+            "--triple-samples",
+            str(args.triple_samples),
+            "--triple-alternatives",
+            str(args.triple_alternatives),
+            "--quadruple-samples",
+            str(args.quadruple_samples),
+            "--quadruple-alternatives",
+            str(args.quadruple_alternatives),
+            "--batch-size",
+            str(min(1024, args.batch_size)),
+            "--seed",
+            str(seed),
+            "--target-score",
+            str(args.target_score if args.target_score is not None else -1e9),
+        ]
+    elif constructive_greedy_search:
+        seed = (args.seed if args.seed is not None else 20261209) + segment_number - 1
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_constructive_search",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--build-candidates",
+            str(args.constructive_build_candidates),
+            "--local-candidates",
+            str(args.constructive_local_candidates),
+            "--local-passes",
+            str(args.constructive_local_passes),
+            "--beam-width",
+            str(args.constructive_beam_width),
+            "--children-per-parent",
+            str(args.constructive_children_per_parent),
+            "--seed",
+            str(seed),
+            "--target-score",
+            str(args.target_score if args.target_score is not None else -1e9),
+        ]
+    elif satellite_state_search:
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_satellite_state_search",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--trials-per-satellite",
+            "8192",
+            "--batch-size",
+            str(min(1024, args.batch_size)),
+            "--seed",
+            str((args.seed if args.seed is not None else 20261217) + segment_number - 1),
+            "--target-score",
+            str(args.target_score if args.target_score is not None else -1e9),
+        ]
+        if segment_number > 1:
+            command.append("--resume")
+    elif trajectory_pair_search:
+        command = [
+            sys.executable,
+            "-u",
+            "-m",
+            "benchmarks.run_trajectory_pair_search",
+            "--case",
+            args.case,
+            "--evaluations",
+            str(budget),
+            "--samples-per-satellite",
+            "4096",
+            "--top-k",
+            "16",
+            "--move-arity",
+            "2",
+            "--batch-size",
+            str(min(1024, args.batch_size)),
+            "--seed",
+            str((args.seed if args.seed is not None else 20261219) + segment_number - 1),
+            "--target-score",
+            str(args.target_score if args.target_score is not None else -1e9),
+        ]
+    elif fcmaes_bite_search:
         seed = args.seed if args.seed is not None else 20261213
         seed += segment_number - 1
         command = [
@@ -648,6 +851,11 @@ def command_budget(command, algorithm):
         "autonomous-hybrid": "--evaluations",
         "cell-basin": "--evaluations",
         "satellite-grid-sweep": "--evaluations",
+        "satellite-state-search": "--evaluations",
+        "trajectory-pair-search": "--evaluations",
+        "constructive-greedy": "--evaluations",
+        "incumbent-trajectory-sweep": "--evaluations",
+        "medium-bottleneck-exchange": "--evaluations",
     }.get(algorithm, "--iterations")
     return int(command[command.index(option) + 1])
 
@@ -674,6 +882,14 @@ def evaluations_from_log(log_path, algorithm, fallback):
             r"(?:progress evals=|segment complete; evaluations=)([0-9,]+)",
             text,
         )
+    elif algorithm == "satellite-state-search":
+        matches = re.findall(r"segment complete; evals=([0-9,]+)", text)
+    elif algorithm == "trajectory-pair-search":
+        matches = re.findall(r"(?:evals=|evals: )([0-9,]+)", text)
+    elif algorithm == "constructive-greedy":
+        matches = re.findall(r"segment complete; constructions=[0-9,]+; evals=([0-9,]+)", text)
+    elif algorithm == "incumbent-trajectory-sweep":
+        matches = re.findall(r"segment complete; sweeps=[0-9,]+; evals=([0-9,]+)", text)
     elif algorithm == "coordinate-search":
         matches = re.findall(r"progress ([0-9,]+)/[0-9,]+", text)
     else:

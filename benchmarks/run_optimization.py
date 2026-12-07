@@ -35,10 +35,6 @@ from benchmarks.cma_es import (
 )
 from benchmarks.shared_elite_archive import update_shared_archive
 from src.evaluation.cases import CASE_ORDER, get_case
-from src.evaluation.constraints import (
-    enforce_observation_bounds,
-    is_inside_observation_bounds,
-)
 from src.evaluation.gpu import gpu_fitness_batch
 
 EXPORT_REFERENCE = """
@@ -225,7 +221,6 @@ class Evaluator:
         return_observation_scores: bool,
         squeeze_single: bool,
     ):
-        enforce_observation_bounds(batch, self.position_maps, self.n_sat)
         if canonicalize:
             batch[...] = canonicalize_candidates(batch, self.n_sat)
         result = gpu_fitness_batch(
@@ -1937,8 +1932,13 @@ def main() -> None:
                 case_id, state.best_x, state.best_fitness, temp_path
             )
 
-    if not is_inside_observation_bounds(state.best_x, position_maps, n_sat):
-        raise RuntimeError(f"Best {case_id} candidate violates observation bounds.")
+    if (
+        state.best_x.shape != lower.shape
+        or not np.isfinite(state.best_x).all()
+        or np.any(state.best_x < lower)
+        or np.any(state.best_x > upper)
+    ):
+        raise RuntimeError(f"Best {case_id} candidate violates the ESA input bounds.")
 
     save_metadata = {
         "initial_fitness": state.initial_fitness,

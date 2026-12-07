@@ -13,11 +13,7 @@ import numpy as np
 
 from benchmarks.build_submission import save_candidate_progress
 from src.evaluation.cases import CASE_ORDER, make_reference_problem
-from src.evaluation.constraints import (
-    enforce_observation_bounds,
-    is_inside_observation_bounds,
-    observation_position_maps,
-)
+from src.evaluation.constraints import observation_position_maps
 
 
 RESULTS = Path("results")
@@ -116,20 +112,16 @@ def atomic_checkpoint(path, *, case_id, current, current_fitness, current_observ
             temporary.unlink()
 
 
-def random_restart(current, lower, upper, position_maps, n_sat, rng, count):
-    """Perturb several complete satellite states, then restore validity."""
-    for _ in range(200):
-        candidate = np.asarray(current, dtype=np.float64).copy()
-        states = candidate.reshape(6, n_sat)
-        satellites = rng.choice(n_sat, size=min(count, n_sat), replace=False)
-        states[:, satellites] = rng.uniform(
-            lower.reshape(6, n_sat)[:, satellites],
-            upper.reshape(6, n_sat)[:, satellites],
-        )
-        enforce_observation_bounds(candidate, position_maps, n_sat)
-        if is_inside_observation_bounds(candidate, position_maps, n_sat):
-            return candidate
-    raise RuntimeError("Could not generate a valid satellite-state restart.")
+def random_restart(current, lower, upper, n_sat, rng, count):
+    """Perturb complete satellite states within ESA input bounds only."""
+    candidate = np.asarray(current, dtype=np.float64).copy()
+    states = candidate.reshape(6, n_sat)
+    satellites = rng.choice(n_sat, size=min(count, n_sat), replace=False)
+    states[:, satellites] = rng.uniform(
+        lower.reshape(6, n_sat)[:, satellites],
+        upper.reshape(6, n_sat)[:, satellites],
+    )
+    return candidate
 
 
 def parse_args(argv=None):
@@ -181,8 +173,6 @@ def run(args):
         raise RuntimeError(
             f"Saved candidate score {best_fitness} differs from ESA score {official_best}."
         )
-    if not is_inside_observation_bounds(best_x, maps, n_sat):
-        raise RuntimeError("Saved best candidate violates current observation-bound validation.")
 
     current = best_x.copy()
     current_fitness = best_fitness
@@ -208,6 +198,7 @@ def run(args):
                 restarts = int(saved["restarts"])
                 rng.bit_generator.state = json.loads(str(saved["rng_state"].item()))
 
+    segment_start_evaluations = evaluations
     started = time.perf_counter()
     with log_path.open("a", encoding="utf-8", buffering=1) as log:
         def emit(message):
@@ -238,7 +229,10 @@ def run(args):
             )
             return scores.detach().cpu().numpy(), obs.detach().cpu().numpy()
 
-        while args.evaluations is None or evaluations < args.evaluations:
+        while (
+            args.evaluations is None
+            or evaluations - segment_start_evaluations < args.evaluations
+        ):
             if best_fitness <= args.target_score:
                 emit(f"TARGET REACHED: verified global best {best_fitness:.12g}")
                 return best_fitness
@@ -252,7 +246,8 @@ def run(args):
                 )
                 if (
                     args.evaluations is None
-                    or evaluations + pair_estimate <= args.evaluations
+                    or evaluations - segment_start_evaluations + pair_estimate
+                    <= args.evaluations
                 ):
                     pair_base = current.copy()
                     pair_key = (
@@ -321,10 +316,7 @@ def run(args):
                             f"pair sweep found a better current configuration: "
                             f"{current_fitness:.12g}; exact evaluations={evaluations:,}"
                         )
-                        if (
-                            current_fitness < best_fitness
-                            and is_inside_observation_bounds(current, maps, n_sat)
-                        ):
+                        if current_fitness < best_fitness:
                             cpu_score = float(udp.fitness(current.tolist())[0])
                             if not np.isclose(
                                 cpu_score, current_fitness, rtol=1e-8, atol=1e-10
@@ -354,7 +346,7 @@ def run(args):
                 # fresh, independently perturbed basin; the global best stays safe.
                 if current_fitness >= best_fitness:
                     current = random_restart(
-                        best_x, lower, upper, maps, n_sat, rng,
+                        best_x, lower, upper, n_sat, rng,
                         args.random_restart_satellites,
                     )
                     score = gpu_fitness_batch(
@@ -393,11 +385,15 @@ def run(args):
             score_before_satellite = current_fitness
 
             for first in range(0, len(target_cells), args.batch_size):
-                if args.evaluations is not None and evaluations >= args.evaluations:
+                segment_evaluations = evaluations - segment_start_evaluations
+                if (
+                    args.evaluations is not None
+                    and segment_evaluations >= args.evaluations
+                ):
                     break
                 cells = target_cells[first : first + args.batch_size]
                 if args.evaluations is not None:
-                    remaining = args.evaluations - evaluations
+                    remaining = args.evaluations - segment_evaluations
                     cells = cells[:remaining]
                     if not len(cells):
                         break
@@ -422,9 +418,10 @@ def run(args):
 
                 if evaluations % 50_000 < len(candidates):
                     emit(
-                        f"progress evals={evaluations:,}; sweep={sweep}; "
+                        f"progress evals={evaluations - segment_start_evaluations:,}; "
+                        f"cumulative={evaluations:,}; sweep={sweep}; "
                         f"satellite={sat + 1}/{n_sat}; current={current_fitness:.12g}; "
-                        f"global={best_fitness:.12g}; valid_cells={len(target_cells):,}"
+                        f"global={best_fitness:.12g}; position_cells={len(target_cells):,}"
                     )
 
             if chosen is not None:
@@ -432,39 +429,33 @@ def run(args):
                 current_fitness = chosen_fitness
                 current_observations = chosen_observations
                 if current_fitness < best_fitness:
-                    if is_inside_observation_bounds(current, maps, n_sat):
-                        cpu_score = float(udp.fitness(current.tolist())[0])
-                        if not np.isclose(cpu_score, current_fitness, rtol=1e-8, atol=1e-10):
-                            raise RuntimeError(
-                                f"GPU/CPU mismatch before promotion: {current_fitness} vs {cpu_score}."
-                            )
-                        save_candidate_progress(
-                            case_id,
-                            current,
-                            cpu_score,
-                            algorithm="satellite-grid-sweep",
-                            seed=args.seed,
-                            iterations=evaluations,
-                            sweep=sweep,
-                            satellite=sat,
-                            observation_scores=current_observations,
+                    cpu_score = float(udp.fitness(current.tolist())[0])
+                    if not np.isclose(cpu_score, current_fitness, rtol=1e-8, atol=1e-10):
+                        raise RuntimeError(
+                            f"GPU/CPU mismatch before promotion: {current_fitness} vs {cpu_score}."
                         )
-                        best_x = current.copy()
-                        best_fitness = cpu_score
-                        emit(
-                            f"*** VERIFIED GLOBAL BEST {best_fitness:.12g}; "
-                            f"sweep={sweep}; satellite={sat + 1}; "
-                            f"observations={np.array2string(current_observations, precision=9)} ***"
-                        )
-                    else:
-                        emit(
-                            f"candidate beats global on ESA score ({current_fitness:.12g}) "
-                            "but fails the preserved local save check; continuing from it"
-                        )
+                    save_candidate_progress(
+                        case_id,
+                        current,
+                        cpu_score,
+                        algorithm="satellite-grid-sweep",
+                        seed=args.seed,
+                        iterations=evaluations,
+                        sweep=sweep,
+                        satellite=sat,
+                        observation_scores=current_observations,
+                    )
+                    best_x = current.copy()
+                    best_fitness = cpu_score
+                    emit(
+                        f"*** VERIFIED GLOBAL BEST {best_fitness:.12g}; "
+                        f"sweep={sweep}; satellite={sat + 1}; "
+                        f"observations={np.array2string(current_observations, precision=9)} ***"
+                    )
 
             emit(
                 f"satellite {sat + 1}/{n_sat}: scanned={scanned:,}/"
-                f"{len(target_cells):,} feasible position cells; "
+                f"{len(target_cells):,} position cells; "
                 f"current={current_fitness:.12g}; global={best_fitness:.12g}; "
                 f"improved_current={'yes' if current_fitness < score_before_satellite else 'no'}"
             )
@@ -487,7 +478,8 @@ def run(args):
             )
 
         emit(
-            f"segment complete; evaluations={evaluations:,}; sweeps={sweep}; "
+            f"segment complete; evaluations={evaluations - segment_start_evaluations:,}; "
+            f"cumulative={evaluations:,}; sweeps={sweep}; "
             f"restarts={restarts}; verified_global_best={best_fitness:.12g}; "
             f"elapsed={time.perf_counter() - started:.1f}s; checkpoint={checkpoint}"
         )

@@ -1,7 +1,14 @@
-  """Compare batched GPU scoring with each official ESA case evaluator."""
+"""Compare batched GPU scoring with each official ESA case evaluator."""
+
+import sys
+from pathlib import Path
 
 import numpy as np
 import torch
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.evaluation.cases import CASE_ORDER, make_reference_problem
 from src.evaluation.gpu import gpu_fitness_batch
